@@ -11,7 +11,7 @@ namespace Unstoppable\Restaurant\Core;
 
 // Prevent direct access.
 if ( ! defined( 'ABSPATH' ) ) {
-    exit;
+	exit;
 }
 
 /**
@@ -21,29 +21,29 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 interface ModuleInterface {
 
-    /**
-     * Get module ID.
-     *
-     * @return string
-     */
-    public function get_id();
+	/**
+	 * Get module ID.
+	 *
+	 * @return string
+	 */
+	public function get_id();
 
-    /**
-     * Get module name.
-     *
-     * @return string
-     */
-    public function get_name();
+	/**
+	 * Get module name.
+	 *
+	 * @return string
+	 */
+	public function get_name();
 
-    /**
-     * Check if requirements are met.
-     *
-     * @return bool
-     */
-    public function meets_requirements();
+	/**
+	 * Check if requirements are met.
+	 *
+	 * @return bool
+	 */
+	public function meets_requirements();
 
-    /**
-     * Initialize the module.
-     */
-    public function init();
+	/**
+	 * Initialize the module.
+	 */
+	public function init();
 }

@@ -34,85 +34,88 @@ $template_loader = \Unstoppable\Restaurant\Core\TemplateLoader::instance();
 
 // Phase 7.3.1: Graceful fallback if $categories is empty or invalid.
 if ( empty( $categories ) || ! is_array( $categories ) ) {
-    echo '<div class="ur-wrap ur-menu ur-layout-classic ur-empty"><p>' . esc_html__( 'No menu items available.', 'unstoppable-restaurant' ) . '</p></div>';
-    return;
+	echo '<div class="ur-wrap ur-menu ur-layout-classic ur-empty"><p>' . esc_html__( 'No menu items available.', 'unstoppable-restaurant' ) . '</p></div>';
+	return;
 }
 ?>
 
 <div class="ur-wrap ur-menu ur-layout-classic" data-layout="classic">
-    
-    <?php // Mobile Category Dropdown ?>
-    <div class="ur-mobile-nav">
-        <label for="ur-category-select" class="ur-sr-only">
-            <?php esc_html_e( 'Jump to category', 'unstoppable-restaurant' ); ?>
-        </label>
-        <select id="ur-category-select" class="ur-mobile-nav__select" aria-label="<?php esc_attr_e( 'Select category', 'unstoppable-restaurant' ); ?>">
-            <option value=""><?php esc_html_e( 'Jump to category...', 'unstoppable-restaurant' ); ?></option>
-            <?php foreach ( $categories as $category ) : ?>
-                <option value="<?php echo esc_attr( $category['slug'] ); ?>">
-                    <?php echo esc_html( $category['name'] ); ?> (<?php echo esc_html( count( $category['products'] ) ); ?>)
-                </option>
-            <?php endforeach; ?>
-        </select>
-    </div>
+	
+	<?php // Mobile Category Dropdown ?>
+	<div class="ur-mobile-nav">
+		<label for="ur-category-select" class="ur-sr-only">
+			<?php esc_html_e( 'Jump to category', 'unstoppable-restaurant' ); ?>
+		</label>
+		<select id="ur-category-select" class="ur-mobile-nav__select" aria-label="<?php esc_attr_e( 'Select category', 'unstoppable-restaurant' ); ?>">
+			<option value=""><?php esc_html_e( 'Jump to category...', 'unstoppable-restaurant' ); ?></option>
+			<?php foreach ( $categories as $category ) : ?>
+				<option value="<?php echo esc_attr( $category['slug'] ); ?>">
+					<?php echo esc_html( $category['name'] ); ?> (<?php echo esc_html( count( $category['products'] ) ); ?>)
+				</option>
+			<?php endforeach; ?>
+		</select>
+	</div>
 
-    <?php // Desktop Sidebar Navigation ?>
-    <aside class="ur-sidebar" role="navigation" aria-label="<?php esc_attr_e( 'Menu categories', 'unstoppable-restaurant' ); ?>">
-        <nav>
-            <ul class="ur-sidebar__nav">
-                <?php foreach ( $categories as $index => $category ) : ?>
-                    <li class="ur-sidebar__item">
-                        <a href="#category-<?php echo esc_attr( $category['slug'] ?? 'cat-' . $index ); ?>" 
-                           class="ur-sidebar__link<?php echo 0 === $index ? ' is-active' : ''; ?>"
-                           data-category="<?php echo esc_attr( $category['slug'] ?? '' ); ?>">
-                            <span class="ur-sidebar__text"><?php echo esc_html( $category['name'] ?? __( 'Category', 'unstoppable-restaurant' ) ); ?></span>
-                            <span class="ur-sidebar__count"><?php echo esc_html( count( $category['products'] ?? array() ) ); ?></span>
-                        </a>
-                    </li>
-                <?php endforeach; ?>
-            </ul>
-        </nav>
-    </aside>
+	<?php // Desktop Sidebar Navigation ?>
+	<aside class="ur-sidebar" role="navigation" aria-label="<?php esc_attr_e( 'Menu categories', 'unstoppable-restaurant' ); ?>">
+		<nav>
+			<ul class="ur-sidebar__nav">
+				<?php foreach ( $categories as $index => $category ) : ?>
+					<li class="ur-sidebar__item">
+						<a href="#category-<?php echo esc_attr( $category['slug'] ?? 'cat-' . $index ); ?>" 
+							class="ur-sidebar__link<?php echo 0 === $index ? ' is-active' : ''; ?>"
+							data-category="<?php echo esc_attr( $category['slug'] ?? '' ); ?>">
+							<span class="ur-sidebar__text"><?php echo esc_html( $category['name'] ?? __( 'Category', 'unstoppable-restaurant' ) ); ?></span>
+							<span class="ur-sidebar__count"><?php echo esc_html( count( $category['products'] ?? array() ) ); ?></span>
+						</a>
+					</li>
+				<?php endforeach; ?>
+			</ul>
+		</nav>
+	</aside>
 
-    <?php // Main Content ?>
-    <main class="ur-main">
-        <?php foreach ( $categories as $category ) : ?>
-            <section 
-                id="category-<?php echo esc_attr( $category['slug'] ); ?>" 
-                class="ur-category"
-                data-category-id="<?php echo esc_attr( $category['id'] ); ?>"
-            >
-                <header class="ur-category__header">
-                    <h2 class="ur-category__title"><?php echo esc_html( $category['name'] ); ?></h2>
-                    <?php if ( ! empty( $category['description'] ) ) : ?>
-                        <p class="ur-category__description"><?php echo esc_html( $category['description'] ); ?></p>
-                    <?php endif; ?>
-                </header>
+	<?php // Main Content ?>
+	<main class="ur-main">
+		<?php foreach ( $categories as $category ) : ?>
+			<section 
+				id="category-<?php echo esc_attr( $category['slug'] ); ?>" 
+				class="ur-category"
+				data-category-id="<?php echo esc_attr( $category['id'] ); ?>"
+			>
+				<header class="ur-category__header">
+					<h2 class="ur-category__title"><?php echo esc_html( $category['name'] ); ?></h2>
+					<?php if ( ! empty( $category['description'] ) ) : ?>
+						<p class="ur-category__description"><?php echo esc_html( $category['description'] ); ?></p>
+					<?php endif; ?>
+				</header>
 
-                <div class="ur-products">
-                    <?php
-                    foreach ( $category['products'] as $product ) :
-                        // Pass menu context - comes from payload->to_array() format.
-                        $menu_context = isset( $product['menu_context'] ) ? $product['menu_context'] : array(
-                            'menu_id'       => $menu_id ?? '',
-                            'menu_slug'     => $menu_slug ?? '',
-                            'category_id'   => $category['id'] ?? 0,
-                            'category_name' => $category['name'] ?? '',
-                        );
-                        
-                        $template_loader->get( 'layouts/partials/product-card.php', [
-                            'product'           => $product,
-                            'show_images'       => $show_images,
-                            'show_prices'       => $show_prices,
-                            'show_descriptions' => $show_descriptions,
-                            'menu_context'      => $menu_context,
-                        ] );
-                    endforeach;
-                    ?>
-                </div>
-            </section>
-        <?php endforeach; ?>
-    </main>
+				<div class="ur-products">
+					<?php
+					foreach ( $category['products'] as $product ) :
+						// Pass menu context - comes from payload->to_array() format.
+						$menu_context = isset( $product['menu_context'] ) ? $product['menu_context'] : array(
+							'menu_id'       => $menu_id ?? '',
+							'menu_slug'     => $menu_slug ?? '',
+							'category_id'   => $category['id'] ?? 0,
+							'category_name' => $category['name'] ?? '',
+						);
+
+						$template_loader->get(
+							'layouts/partials/product-card.php',
+							array(
+								'product'           => $product,
+								'show_images'       => $show_images,
+								'show_prices'       => $show_prices,
+								'show_descriptions' => $show_descriptions,
+								'menu_context'      => $menu_context,
+							)
+						);
+					endforeach;
+					?>
+				</div>
+			</section>
+		<?php endforeach; ?>
+	</main>
 
 </div>
 

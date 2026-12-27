@@ -33,79 +33,82 @@ $template_loader = \Unstoppable\Restaurant\Core\TemplateLoader::instance();
 
 // Phase 7.3.1: Graceful fallback if $categories is empty or invalid.
 if ( empty( $categories ) || ! is_array( $categories ) ) {
-    echo '<div class="ur-wrap ur-menu ur-layout-tabs ur-empty"><p>' . esc_html__( 'No menu items available.', 'unstoppable-restaurant' ) . '</p></div>';
-    return;
+	echo '<div class="ur-wrap ur-menu ur-layout-tabs ur-empty"><p>' . esc_html__( 'No menu items available.', 'unstoppable-restaurant' ) . '</p></div>';
+	return;
 }
 ?>
 
 <div class="ur-wrap ur-menu ur-layout-tabs" data-layout="tabs">
-    
-    <?php // Sticky Category Tabs ?>
-    <nav class="ur-tabs" role="tablist" aria-label="<?php esc_attr_e( 'Menu categories', 'unstoppable-restaurant' ); ?>">
-        <div class="ur-tabs__fade-left" aria-hidden="true"></div>
-        <div class="ur-tabs__scroll">
-            <ul class="ur-tabs__list">
-                <?php foreach ( $categories as $index => $category ) : ?>
-                    <li class="ur-tab" role="presentation">
-                        <button 
-                            type="button"
-                            role="tab"
-                            class="ur-tab__button<?php echo 0 === $index ? ' is-active' : ''; ?>"
-                            id="tab-<?php echo esc_attr( $category['slug'] ); ?>"
-                            aria-selected="<?php echo 0 === $index ? 'true' : 'false'; ?>"
-                            aria-controls="panel-<?php echo esc_attr( $category['slug'] ); ?>"
-                            data-category="<?php echo esc_attr( $category['slug'] ); ?>"
-                        >
-                            <?php echo esc_html( $category['name'] ); ?>
-                        </button>
-                    </li>
-                <?php endforeach; ?>
-            </ul>
-        </div>
-        <div class="ur-tabs__fade-right" aria-hidden="true"></div>
-    </nav>
+	
+	<?php // Sticky Category Tabs ?>
+	<nav class="ur-tabs" role="tablist" aria-label="<?php esc_attr_e( 'Menu categories', 'unstoppable-restaurant' ); ?>">
+		<div class="ur-tabs__fade-left" aria-hidden="true"></div>
+		<div class="ur-tabs__scroll">
+			<ul class="ur-tabs__list">
+				<?php foreach ( $categories as $index => $category ) : ?>
+					<li class="ur-tab" role="presentation">
+						<button 
+							type="button"
+							role="tab"
+							class="ur-tab__button<?php echo 0 === $index ? ' is-active' : ''; ?>"
+							id="tab-<?php echo esc_attr( $category['slug'] ); ?>"
+							aria-selected="<?php echo 0 === $index ? 'true' : 'false'; ?>"
+							aria-controls="panel-<?php echo esc_attr( $category['slug'] ); ?>"
+							data-category="<?php echo esc_attr( $category['slug'] ); ?>"
+						>
+							<?php echo esc_html( $category['name'] ); ?>
+						</button>
+					</li>
+				<?php endforeach; ?>
+			</ul>
+		</div>
+		<div class="ur-tabs__fade-right" aria-hidden="true"></div>
+	</nav>
 
-    <?php // Main Content ?>
-    <main class="ur-main">
-        <?php foreach ( $categories as $index => $category ) : ?>
-            <section 
-                id="panel-<?php echo esc_attr( $category['slug'] ); ?>" 
-                class="ur-category"
-                role="tabpanel"
-                aria-labelledby="tab-<?php echo esc_attr( $category['slug'] ); ?>"
-                data-category-id="<?php echo esc_attr( $category['id'] ); ?>"
-            >
-                <header class="ur-category__header">
-                    <h2 class="ur-category__title"><?php echo esc_html( $category['name'] ); ?></h2>
-                    <?php if ( ! empty( $category['description'] ) ) : ?>
-                        <p class="ur-category__description"><?php echo esc_html( $category['description'] ); ?></p>
-                    <?php endif; ?>
-                </header>
+	<?php // Main Content ?>
+	<main class="ur-main">
+		<?php foreach ( $categories as $index => $category ) : ?>
+			<section 
+				id="panel-<?php echo esc_attr( $category['slug'] ); ?>" 
+				class="ur-category"
+				role="tabpanel"
+				aria-labelledby="tab-<?php echo esc_attr( $category['slug'] ); ?>"
+				data-category-id="<?php echo esc_attr( $category['id'] ); ?>"
+			>
+				<header class="ur-category__header">
+					<h2 class="ur-category__title"><?php echo esc_html( $category['name'] ); ?></h2>
+					<?php if ( ! empty( $category['description'] ) ) : ?>
+						<p class="ur-category__description"><?php echo esc_html( $category['description'] ); ?></p>
+					<?php endif; ?>
+				</header>
 
-                <div class="ur-products">
-                    <?php
-                    foreach ( $category['products'] as $product ) :
-                        // Pass menu context - comes from payload->to_array() format.
-                        $menu_context = isset( $product['menu_context'] ) ? $product['menu_context'] : array(
-                            'menu_id'       => $menu_id ?? '',
-                            'menu_slug'     => $menu_slug ?? '',
-                            'category_id'   => $category['id'] ?? 0,
-                            'category_name' => $category['name'] ?? '',
-                        );
-                        
-                        $template_loader->get( 'layouts/partials/product-card.php', [
-                            'product'           => $product,
-                            'show_images'       => $show_images,
-                            'show_prices'       => $show_prices,
-                            'show_descriptions' => $show_descriptions,
-                            'menu_context'      => $menu_context,
-                        ] );
-                    endforeach;
-                    ?>
-                </div>
-            </section>
-        <?php endforeach; ?>
-    </main>
+				<div class="ur-products">
+					<?php
+					foreach ( $category['products'] as $product ) :
+						// Pass menu context - comes from payload->to_array() format.
+						$menu_context = isset( $product['menu_context'] ) ? $product['menu_context'] : array(
+							'menu_id'       => $menu_id ?? '',
+							'menu_slug'     => $menu_slug ?? '',
+							'category_id'   => $category['id'] ?? 0,
+							'category_name' => $category['name'] ?? '',
+						);
+
+						$template_loader->get(
+							'layouts/partials/product-card.php',
+							array(
+								'product'           => $product,
+								'show_images'       => $show_images,
+								'show_prices'       => $show_prices,
+								'show_descriptions' => $show_descriptions,
+								'menu_context'      => $menu_context,
+							)
+						);
+					endforeach;
+					?>
+				</div>
+			</section>
+		<?php endforeach; ?>
+	</main>
 
 </div>
 

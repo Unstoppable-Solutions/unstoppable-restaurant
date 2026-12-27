@@ -1,0 +1,64 @@
+<?xml version="1.0"?>
+<ruleset name="Unstoppable Restaurant">
+	<description>Full WordPress Coding Standards for Unstoppable Restaurant.</description>
+
+	<file>.</file>
+
+	<!-- Not shipped (see .distignore). -->
+	<exclude-pattern>/.git/*</exclude-pattern>
+	<exclude-pattern>/.github/*</exclude-pattern>
+	<exclude-pattern>/docs/*</exclude-pattern>
+	<exclude-pattern>/vendor/*</exclude-pattern>
+	<exclude-pattern>/node_modules/*</exclude-pattern>
+
+	<arg name="extensions" value="php"/>
+	<arg name="colors"/>
+	<arg value="sp"/>
+
+	<config name="testVersion" value="7.4-"/>
+	<config name="minimum_wp_version" value="5.8"/>
+
+	<rule ref="WordPress"/>
+	<rule ref="PHPCompatibilityWP"/>
+
+	<!--
+	Class files use PSR-4 style names (includes/Core/Assets.php holds
+	Unstoppable\Restaurant\Core\Assets) so the autoloader can find them.
+	Renaming every file to class-*.php would break the autoloader and any
+	third-party code that extends these classes. This is the only rule
+	switched off, and it covers file names only.
+	-->
+	<rule ref="WordPress.Files.FileName">
+		<properties>
+			<property name="strict_class_file_names" value="false"/>
+		</properties>
+		<exclude-pattern>/includes/*</exclude-pattern>
+	</rule>
+
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="unstoppable-restaurant"/>
+			</property>
+		</properties>
+	</rule>
+
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<properties>
+			<property name="prefixes" type="array">
+				<element value="urst"/>
+				<element value="URST"/>
+				<element value="Unstoppable\Restaurant"/>
+			</property>
+		</properties>
+	</rule>
+
+	<!-- manage_woocommerce is WooCommerce's own capability for store managers. -->
+	<rule ref="WordPress.WP.Capabilities">
+		<properties>
+			<property name="custom_capabilities" type="array">
+				<element value="manage_woocommerce"/>
+			</property>
+		</properties>
+	</rule>
+</ruleset>

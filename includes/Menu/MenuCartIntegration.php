@@ -25,7 +25,7 @@ use Unstoppable\Restaurant\Menu\Data\MenuContext;
 
 // Prevent direct access.
 if ( ! defined( 'ABSPATH' ) ) {
-    exit;
+	exit;
 }
 
 /**
@@ -35,453 +35,453 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class MenuCartIntegration {
 
-    /**
-     * Singleton instance.
-     *
-     * @var MenuCartIntegration|null
-     */
-    private static $instance = null;
+	/**
+	 * Singleton instance.
+	 *
+	 * @var MenuCartIntegration|null
+	 */
+	private static $instance = null;
 
-    /**
-     * Get singleton instance.
-     *
-     * @return MenuCartIntegration
-     */
-    public static function instance() {
-        if ( null === self::$instance ) {
-            self::$instance = new self();
-        }
-        return self::$instance;
-    }
+	/**
+	 * Get singleton instance.
+	 *
+	 * @return MenuCartIntegration
+	 */
+	public static function instance() {
+		if ( null === self::$instance ) {
+			self::$instance = new self();
+		}
+		return self::$instance;
+	}
 
-    /**
-     * Initialize hooks.
-     */
-    public function init() {
-        // === CART INGRESS (7.4.1) ===
-        // Add context to cart item data from POST.
-        add_filter( 'woocommerce_add_cart_item_data', array( $this, 'add_menu_context_to_cart' ), 10, 3 );
+	/**
+	 * Initialize hooks.
+	 */
+	public function init() {
+		// === CART INGRESS (7.4.1) ===
+		// Add context to cart item data from POST.
+		add_filter( 'woocommerce_add_cart_item_data', array( $this, 'add_menu_context_to_cart' ), 10, 3 );
 
-        // === CART PERSISTENCE (7.4.2) ===
-        // Restore context from session (page reload, etc).
-        add_filter( 'woocommerce_get_cart_item_from_session', array( $this, 'restore_cart_item_context' ), 10, 3 );
+		// === CART PERSISTENCE (7.4.2) ===
+		// Restore context from session (page reload, etc).
+		add_filter( 'woocommerce_get_cart_item_from_session', array( $this, 'restore_cart_item_context' ), 10, 3 );
 
-        // === ORDER CREATION (7.4.3) ===
-        // Transfer context to order item meta.
-        add_action( 'woocommerce_checkout_create_order_line_item', array( $this, 'save_context_to_order_item' ), 10, 4 );
-        
-        // Create order-level summary meta.
-        add_action( 'woocommerce_checkout_create_order', array( $this, 'create_order_summary' ), 10, 2 );
+		// === ORDER CREATION (7.4.3) ===
+		// Transfer context to order item meta.
+		add_action( 'woocommerce_checkout_create_order_line_item', array( $this, 'save_context_to_order_item' ), 10, 4 );
 
-        // Also handle programmatic order creation (WC_Order::add_product).
-        add_action( 'woocommerce_new_order_item', array( $this, 'ensure_order_item_context' ), 10, 3 );
+		// Create order-level summary meta.
+		add_action( 'woocommerce_checkout_create_order', array( $this, 'create_order_summary' ), 10, 2 );
 
-        // === ADMIN DISPLAY ===
-        // Show which menu, section and channel each item came from on the order screen.
-        add_action( 'woocommerce_before_order_itemmeta', array( $this, 'display_context_in_admin' ), 10, 3 );
-        
-        // Order styles for the menu context line under each item.
-        add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_order_styles' ) );
-    }
+		// Also handle programmatic order creation (WC_Order::add_product).
+		add_action( 'woocommerce_new_order_item', array( $this, 'ensure_order_item_context' ), 10, 3 );
 
-    /**
-     * Add menu context to cart item data (7.4.1 Cart Ingress).
-     *
-     * @param array $cart_item_data Cart item data.
-     * @param int   $product_id     Product ID.
-     * @param int   $variation_id   Variation ID.
-     * @return array
-     */
-    public function add_menu_context_to_cart( $cart_item_data, $product_id, $variation_id ) {
-        // Already has context? Don't override (immutability).
-        if ( isset( $cart_item_data['urst_context'] ) ) {
-            return $cart_item_data;
-        }
+		// === ADMIN DISPLAY ===
+		// Show which menu, section and channel each item came from on the order screen.
+		add_action( 'woocommerce_before_order_itemmeta', array( $this, 'display_context_in_admin' ), 10, 3 );
 
-        $context = null;
+		// Order styles for the menu context line under each item.
+		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_order_styles' ) );
+	}
 
-        // Try JSON context object first.
-        $raw_context = null;
-        if ( isset( $_POST['menu_context'] ) ) {
-            $raw_context = $_POST['menu_context'];
-        } elseif ( isset( $_POST['urst_menu_context'] ) ) {
-            $raw_context = $_POST['urst_menu_context'];
-        }
+	/**
+	 * Add menu context to cart item data (7.4.1 Cart Ingress).
+	 *
+	 * @param array $cart_item_data Cart item data.
+	 * @param int   $product_id     Product ID.
+	 * @param int   $variation_id   Variation ID.
+	 * @return array
+	 */
+	public function add_menu_context_to_cart( $cart_item_data, $product_id, $variation_id ) {
+		// Already has context? Don't override (immutability).
+		if ( isset( $cart_item_data['urst_context'] ) ) {
+			return $cart_item_data;
+		}
 
-        if ( $raw_context ) {
-            if ( is_string( $raw_context ) ) {
-                $raw_context = json_decode( stripslashes( $raw_context ), true );
-            }
-            if ( is_array( $raw_context ) ) {
-                $context = new MenuContext( $raw_context );
-            }
-        }
+		$context = null;
 
-        // Fallback: try individual POST fields.
-        if ( ! $context ) {
-            $context_data = array();
+		// Try JSON context object first.
+		$raw_context = null;
+		if ( isset( $_POST['menu_context'] ) ) {
+			$raw_context = $_POST['menu_context'];
+		} elseif ( isset( $_POST['urst_menu_context'] ) ) {
+			$raw_context = $_POST['urst_menu_context'];
+		}
 
-            // Phase 7.4: Map POST fields to canonical context keys.
-            $fields = array(
-                'urst_menu_id'       => 'menu_id',
-                'urst_menu_slug'     => 'menu_slug',
-                'urst_menu_name'     => 'menu_name',
-                'urst_category_id'   => 'category_id',
-                'urst_category_name' => 'category_name',
-                'urst_section_id'    => 'section_id',
-                'urst_station'       => 'station',
-                'urst_station_hint'  => 'station', // backward compat
-                'urst_channel'       => 'channel',
-            );
+		if ( $raw_context ) {
+			if ( is_string( $raw_context ) ) {
+				$raw_context = json_decode( stripslashes( $raw_context ), true );
+			}
+			if ( is_array( $raw_context ) ) {
+				$context = new MenuContext( $raw_context );
+			}
+		}
 
-            foreach ( $fields as $post_key => $context_key ) {
-                // Skip if already set (station vs station_hint)
-                if ( isset( $context_data[ $context_key ] ) ) {
-                    continue;
-                }
-                if ( isset( $_POST[ $post_key ] ) && '' !== $_POST[ $post_key ] ) {
-                    $context_data[ $context_key ] = sanitize_text_field( $_POST[ $post_key ] );
-                }
-            }
+		// Fallback: try individual POST fields.
+		if ( ! $context ) {
+			$context_data = array();
 
-            if ( ! empty( $context_data ) ) {
-                $context = new MenuContext( $context_data );
-            }
-        }
+			// Phase 7.4: Map POST fields to canonical context keys.
+			$fields = array(
+				'urst_menu_id'       => 'menu_id',
+				'urst_menu_slug'     => 'menu_slug',
+				'urst_menu_name'     => 'menu_name',
+				'urst_category_id'   => 'category_id',
+				'urst_category_name' => 'category_name',
+				'urst_section_id'    => 'section_id',
+				'urst_station'       => 'station',
+				'urst_station_hint'  => 'station', // backward compat
+				'urst_channel'       => 'channel',
+			);
 
-        // FALLBACK: If no context provided, create default.
-        // This ensures every cart item has context (silent fallback).
-        if ( ! $context ) {
-            $channel = isset( $_POST['urst_channel'] ) ? sanitize_key( wp_unslash( $_POST['urst_channel'] ) ) : 'web';
-            $context = MenuContext::create_default( $channel );
-        }
+			foreach ( $fields as $post_key => $context_key ) {
+				// Skip if already set (station vs station_hint)
+				if ( isset( $context_data[ $context_key ] ) ) {
+					continue;
+				}
+				if ( isset( $_POST[ $post_key ] ) && '' !== $_POST[ $post_key ] ) {
+					$context_data[ $context_key ] = sanitize_text_field( $_POST[ $post_key ] );
+				}
+			}
 
-        // Store as array (not object) for serialization.
-        // Use canonical key 'urst_context' (7.4.1 Single Source of Truth).
-        $cart_item_data['urst_context'] = $context->to_array();
+			if ( ! empty( $context_data ) ) {
+				$context = new MenuContext( $context_data );
+			}
+		}
 
-        return $cart_item_data;
-    }
+		// FALLBACK: If no context provided, create default.
+		// This ensures every cart item has context (silent fallback).
+		if ( ! $context ) {
+			$channel = isset( $_POST['urst_channel'] ) ? sanitize_key( wp_unslash( $_POST['urst_channel'] ) ) : 'web';
+			$context = MenuContext::create_default( $channel );
+		}
 
-    /**
-     * Restore menu context from session (7.4.2 Cart Persistence).
-     *
-     * @param array  $cart_item      Cart item.
-     * @param array  $values         Stored values.
-     * @param string $cart_item_key  Cart item key.
-     * @return array
-     */
-    public function restore_cart_item_context( $cart_item, $values, $cart_item_key ) {
-        // Context is stored in session, restore it.
-        if ( isset( $values['urst_context'] ) ) {
-            $cart_item['urst_context'] = $values['urst_context'];
-        }
-        // Legacy key support.
-        elseif ( isset( $values['urst_menu_context'] ) ) {
-            $cart_item['urst_context'] = $values['urst_menu_context'];
-        }
+		// Store as array (not object) for serialization.
+		// Use canonical key 'urst_context' (7.4.1 Single Source of Truth).
+		$cart_item_data['urst_context'] = $context->to_array();
 
-        return $cart_item;
-    }
+		return $cart_item_data;
+	}
 
-    /**
-     * Save menu context to order item meta (7.4.3 Order Creation).
-     *
-     * @param \WC_Order_Item_Product $item          Order item.
-     * @param string                 $cart_item_key Cart item key.
-     * @param array                  $values        Cart item values.
-     * @param \WC_Order              $order         Order.
-     */
-    public function save_context_to_order_item( $item, $cart_item_key, $values, $order ) {
-        $context = null;
-        
-        if ( isset( $values['urst_context'] ) ) {
-            $context = $values['urst_context'];
-        } elseif ( isset( $values['urst_menu_context'] ) ) {
-            $context = $values['urst_menu_context'];
-        }
-        
-        if ( $context ) {
-            // Store context as order item meta.
-            $item->add_meta_data( '_urst_context', $context, true );
-        }
-    }
+	/**
+	 * Restore menu context from session (7.4.2 Cart Persistence).
+	 *
+	 * @param array  $cart_item      Cart item.
+	 * @param array  $values         Stored values.
+	 * @param string $cart_item_key  Cart item key.
+	 * @return array
+	 */
+	public function restore_cart_item_context( $cart_item, $values, $cart_item_key ) {
+		// Context is stored in session, restore it.
+		if ( isset( $values['urst_context'] ) ) {
+			$cart_item['urst_context'] = $values['urst_context'];
+		}
+		// Legacy key support.
+		elseif ( isset( $values['urst_menu_context'] ) ) {
+			$cart_item['urst_context'] = $values['urst_menu_context'];
+		}
 
-    /**
-     * Create order-level menu summary (7.4.3 Order Creation).
-     *
-     * This meta is what printing and Live Orders will read.
-     *
-     * @param \WC_Order $order     Order.
-     * @param array     $data      Checkout data.
-     */
-    public function create_order_summary( $order, $data ) {
-        $cart = WC()->cart;
-        if ( ! $cart ) {
-            return;
-        }
+		return $cart_item;
+	}
 
-        $menus_used = array();
-        $channels = array();
-        $stations = array();
+	/**
+	 * Save menu context to order item meta (7.4.3 Order Creation).
+	 *
+	 * @param \WC_Order_Item_Product $item          Order item.
+	 * @param string                 $cart_item_key Cart item key.
+	 * @param array                  $values        Cart item values.
+	 * @param \WC_Order              $order         Order.
+	 */
+	public function save_context_to_order_item( $item, $cart_item_key, $values, $order ) {
+		$context = null;
 
-        foreach ( $cart->get_cart() as $cart_item ) {
-            $context = self::get_context_from_cart_item( $cart_item );
-            if ( $context ) {
-                $slug = $context->get_menu_slug();
-                if ( $slug && ! in_array( $slug, $menus_used, true ) ) {
-                    $menus_used[] = $slug;
-                }
+		if ( isset( $values['urst_context'] ) ) {
+			$context = $values['urst_context'];
+		} elseif ( isset( $values['urst_menu_context'] ) ) {
+			$context = $values['urst_menu_context'];
+		}
 
-                $channel = $context->get_channel();
-                if ( $channel && ! in_array( $channel, $channels, true ) ) {
-                    $channels[] = $channel;
-                }
+		if ( $context ) {
+			// Store context as order item meta.
+			$item->add_meta_data( '_urst_context', $context, true );
+		}
+	}
 
-                $station = $context->get_station_hint();
-                if ( $station && ! in_array( $station, $stations, true ) ) {
-                    $stations[] = $station;
-                }
-            }
-        }
+	/**
+	 * Create order-level menu summary (7.4.3 Order Creation).
+	 *
+	 * This meta is what printing and Live Orders will read.
+	 *
+	 * @param \WC_Order $order     Order.
+	 * @param array     $data      Checkout data.
+	 */
+	public function create_order_summary( $order, $data ) {
+		$cart = WC()->cart;
+		if ( ! $cart ) {
+			return;
+		}
 
-        // Store order-level summary (canonical schema).
-        $summary = array(
-            'menus_used' => $menus_used,
-            'channel'    => count( $channels ) === 1 ? $channels[0] : 'mixed',
-            'channels'   => $channels,
-            'stations'   => $stations,
-            'version'    => '1.0',
-        );
+		$menus_used = array();
+		$channels   = array();
+		$stations   = array();
 
-        $order->update_meta_data( '_urst_order_context', $summary );
-    }
+		foreach ( $cart->get_cart() as $cart_item ) {
+			$context = self::get_context_from_cart_item( $cart_item );
+			if ( $context ) {
+				$slug = $context->get_menu_slug();
+				if ( $slug && ! in_array( $slug, $menus_used, true ) ) {
+					$menus_used[] = $slug;
+				}
 
-    /**
-     * Ensure order items created programmatically have context.
-     *
-     * @param int            $item_id   Item ID.
-     * @param \WC_Order_Item $item      Order item.
-     * @param int            $order_id  Order ID.
-     */
-    public function ensure_order_item_context( $item_id, $item, $order_id ) {
-        // Only for product items.
-        if ( ! is_a( $item, 'WC_Order_Item_Product' ) ) {
-            return;
-        }
+				$channel = $context->get_channel();
+				if ( $channel && ! in_array( $channel, $channels, true ) ) {
+					$channels[] = $channel;
+				}
 
-        // Already has context? Skip.
-        $existing = $item->get_meta( '_urst_context', true );
-        if ( ! empty( $existing ) ) {
-            return;
-        }
+				$station = $context->get_station_hint();
+				if ( $station && ! in_array( $station, $stations, true ) ) {
+					$stations[] = $station;
+				}
+			}
+		}
 
-        // Create default context for programmatic orders.
-        $context = MenuContext::create_default( 'pos' ); // Assume POS for programmatic.
-        $item->add_meta_data( '_urst_context', $context->to_array(), true );
-        $item->save_meta_data();
-    }
+		// Store order-level summary (canonical schema).
+		$summary = array(
+			'menus_used' => $menus_used,
+			'channel'    => count( $channels ) === 1 ? $channels[0] : 'mixed',
+			'channels'   => $channels,
+			'stations'   => $stations,
+			'version'    => '1.0',
+		);
 
-    /**
-     * Display menu context in order admin.
-     *
-     * @param int                    $item_id Item ID.
-     * @param \WC_Order_Item_Product $item    Order item.
-     * @param \WC_Product            $product Product.
-     */
-    public function display_context_in_admin( $item_id, $item, $product ) {
-        // Only for line items.
-        if ( ! is_a( $item, 'WC_Order_Item_Product' ) ) {
-            return;
-        }
+		$order->update_meta_data( '_urst_order_context', $summary );
+	}
 
-        $context = MenuContext::from_order_item( $item );
+	/**
+	 * Ensure order items created programmatically have context.
+	 *
+	 * @param int            $item_id   Item ID.
+	 * @param \WC_Order_Item $item      Order item.
+	 * @param int            $order_id  Order ID.
+	 */
+	public function ensure_order_item_context( $item_id, $item, $order_id ) {
+		// Only for product items.
+		if ( ! is_a( $item, 'WC_Order_Item_Product' ) ) {
+			return;
+		}
 
-        if ( ! $context ) {
-            return;
-        }
+		// Already has context? Skip.
+		$existing = $item->get_meta( '_urst_context', true );
+		if ( ! empty( $existing ) ) {
+			return;
+		}
 
-        ?>
-        <div class="urst-order-item-context">
-            <strong class="urst-order-item-context__label"><?php esc_html_e( 'Menu:', 'unstoppable-restaurant' ); ?></strong>
-            <span class="urst-order-item-context__value">
-                <?php echo esc_html( $context->get_menu_slug() ? $context->get_menu_slug() : __( 'default', 'unstoppable-restaurant' ) ); ?>
-                <?php if ( $context->get_category_name() ) : ?>
-                    &rarr; <?php echo esc_html( $context->get_category_name() ); ?>
-                <?php endif; ?>
-                <?php if ( $context->has_section() ) : ?>
-                    <span class="urst-order-item-context__tag urst-order-item-context__tag--section">
-                        &sect;<?php echo esc_html( $context->get_section_id() ); ?>
-                    </span>
-                <?php endif; ?>
-                <?php if ( $context->has_station_hint() ) : ?>
-                    <span class="urst-order-item-context__tag urst-order-item-context__tag--station">
-                        <?php echo esc_html( strtoupper( $context->get_station_hint() ) ); ?>
-                    </span>
-                <?php endif; ?>
-                <span class="urst-order-item-context__tag urst-order-item-context__tag--channel">
-                    <?php echo esc_html( strtoupper( $context->get_channel() ) ); ?>
-                </span>
-            </span>
-        </div>
-        <?php
-    }
-    
-    /**
-     * Load the small stylesheet for the menu context line on order screens.
-     *
-     * @param string $hook Current admin page.
-     */
-    public function enqueue_order_styles( $hook ) {
-        $screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
-        if ( ! $screen ) {
-            return;
-        }
-        $order_screens = array( 'shop_order', 'woocommerce_page_wc-orders' );
-        if ( ! in_array( $screen->id, $order_screens, true ) ) {
-            return;
-        }
-        unset( $hook );
-        wp_enqueue_style(
-            'urst-admin-order',
-            URST_PLUGIN_URL . 'assets/css/admin-order.css',
-            array(),
-            URST_VERSION
-        );
-    }
+		// Create default context for programmatic orders.
+		$context = MenuContext::create_default( 'pos' ); // Assume POS for programmatic.
+		$item->add_meta_data( '_urst_context', $context->to_array(), true );
+		$item->save_meta_data();
+	}
 
-    /**
-     * Get menu context from a cart item.
-     *
-     * @param array $cart_item Cart item.
-     * @return MenuContext|null
-     */
-    public static function get_context_from_cart_item( $cart_item ) {
-        // Check canonical key first.
-        if ( isset( $cart_item['urst_context'] ) ) {
-            return MenuContext::from_array( $cart_item['urst_context'] );
-        }
-        // Legacy key support.
-        if ( isset( $cart_item['urst_menu_context'] ) ) {
-            return MenuContext::from_array( $cart_item['urst_menu_context'] );
-        }
-        return null;
-    }
+	/**
+	 * Display menu context in order admin.
+	 *
+	 * @param int                    $item_id Item ID.
+	 * @param \WC_Order_Item_Product $item    Order item.
+	 * @param \WC_Product            $product Product.
+	 */
+	public function display_context_in_admin( $item_id, $item, $product ) {
+		// Only for line items.
+		if ( ! is_a( $item, 'WC_Order_Item_Product' ) ) {
+			return;
+		}
 
-    /**
-     * Get menu context from an order item.
-     *
-     * @param \WC_Order_Item_Product $item Order item.
-     * @return MenuContext|null
-     */
-    public static function get_context_from_order_item( $item ) {
-        // Check canonical key first.
-        $data = $item->get_meta( '_urst_context', true );
-        if ( empty( $data ) ) {
-            // Legacy key support.
-            $data = $item->get_meta( '_urst_menu_context', true );
-        }
-        
-        if ( empty( $data ) || ! is_array( $data ) ) {
-            return null;
-        }
+		$context = MenuContext::from_order_item( $item );
 
-        return MenuContext::from_array( $data );
-    }
+		if ( ! $context ) {
+			return;
+		}
 
-    /**
-     * Get order-level menu summary.
-     *
-     * @param \WC_Order $order Order.
-     * @return array|null Summary or null.
-     */
-    public static function get_order_summary( $order ) {
-        $summary = $order->get_meta( '_urst_order_context', true );
-        if ( empty( $summary ) ) {
-            // Legacy key support.
-            $summary = $order->get_meta( '_urst_order_menu_summary', true );
-        }
-        return is_array( $summary ) ? $summary : null;
-    }
+		?>
+		<div class="urst-order-item-context">
+			<strong class="urst-order-item-context__label"><?php esc_html_e( 'Menu:', 'unstoppable-restaurant' ); ?></strong>
+			<span class="urst-order-item-context__value">
+				<?php echo esc_html( $context->get_menu_slug() ? $context->get_menu_slug() : __( 'default', 'unstoppable-restaurant' ) ); ?>
+				<?php if ( $context->get_category_name() ) : ?>
+					&rarr; <?php echo esc_html( $context->get_category_name() ); ?>
+				<?php endif; ?>
+				<?php if ( $context->has_section() ) : ?>
+					<span class="urst-order-item-context__tag urst-order-item-context__tag--section">
+						&sect;<?php echo esc_html( $context->get_section_id() ); ?>
+					</span>
+				<?php endif; ?>
+				<?php if ( $context->has_station_hint() ) : ?>
+					<span class="urst-order-item-context__tag urst-order-item-context__tag--station">
+						<?php echo esc_html( strtoupper( $context->get_station_hint() ) ); ?>
+					</span>
+				<?php endif; ?>
+				<span class="urst-order-item-context__tag urst-order-item-context__tag--channel">
+					<?php echo esc_html( strtoupper( $context->get_channel() ) ); ?>
+				</span>
+			</span>
+		</div>
+		<?php
+	}
 
-    /**
-     * Get all menu contexts from an order.
-     *
-     * @param \WC_Order $order Order.
-     * @return MenuContext[] Array of contexts keyed by item ID.
-     */
-    public static function get_all_contexts_from_order( $order ) {
-        $contexts = array();
+	/**
+	 * Load the small stylesheet for the menu context line on order screens.
+	 *
+	 * @param string $hook Current admin page.
+	 */
+	public function enqueue_order_styles( $hook ) {
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		if ( ! $screen ) {
+			return;
+		}
+		$order_screens = array( 'shop_order', 'woocommerce_page_wc-orders' );
+		if ( ! in_array( $screen->id, $order_screens, true ) ) {
+			return;
+		}
+		unset( $hook );
+		wp_enqueue_style(
+			'urst-admin-order',
+			URST_PLUGIN_URL . 'assets/css/admin-order.css',
+			array(),
+			URST_VERSION
+		);
+	}
 
-        foreach ( $order->get_items() as $item ) {
-            if ( ! is_a( $item, 'WC_Order_Item_Product' ) ) {
-                continue;
-            }
+	/**
+	 * Get menu context from a cart item.
+	 *
+	 * @param array $cart_item Cart item.
+	 * @return MenuContext|null
+	 */
+	public static function get_context_from_cart_item( $cart_item ) {
+		// Check canonical key first.
+		if ( isset( $cart_item['urst_context'] ) ) {
+			return MenuContext::from_array( $cart_item['urst_context'] );
+		}
+		// Legacy key support.
+		if ( isset( $cart_item['urst_menu_context'] ) ) {
+			return MenuContext::from_array( $cart_item['urst_menu_context'] );
+		}
+		return null;
+	}
 
-            $context = self::get_context_from_order_item( $item );
-            if ( $context ) {
-                $contexts[ $item->get_id() ] = $context;
-            }
-        }
+	/**
+	 * Get menu context from an order item.
+	 *
+	 * @param \WC_Order_Item_Product $item Order item.
+	 * @return MenuContext|null
+	 */
+	public static function get_context_from_order_item( $item ) {
+		// Check canonical key first.
+		$data = $item->get_meta( '_urst_context', true );
+		if ( empty( $data ) ) {
+			// Legacy key support.
+			$data = $item->get_meta( '_urst_menu_context', true );
+		}
 
-        return $contexts;
-    }
+		if ( empty( $data ) || ! is_array( $data ) ) {
+			return null;
+		}
 
-    /**
-     * Group order items by station.
-     *
-     * This is what printing will use for ticket routing.
-     *
-     * @param \WC_Order $order Order.
-     * @return array Groups keyed by station.
-     */
-    public static function group_items_by_station( $order ) {
-        $groups = array(
-            'kitchen' => array(),
-            'bar'     => array(),
-            'counter' => array(),
-            'expo'    => array(),
-            'prep'    => array(),
-        );
+		return MenuContext::from_array( $data );
+	}
 
-        foreach ( $order->get_items() as $item ) {
-            if ( ! is_a( $item, 'WC_Order_Item_Product' ) ) {
-                continue;
-            }
+	/**
+	 * Get order-level menu summary.
+	 *
+	 * @param \WC_Order $order Order.
+	 * @return array|null Summary or null.
+	 */
+	public static function get_order_summary( $order ) {
+		$summary = $order->get_meta( '_urst_order_context', true );
+		if ( empty( $summary ) ) {
+			// Legacy key support.
+			$summary = $order->get_meta( '_urst_order_menu_summary', true );
+		}
+		return is_array( $summary ) ? $summary : null;
+	}
 
-            $context = self::get_context_from_order_item( $item );
-            $station = $context ? $context->get_station_hint() : null;
+	/**
+	 * Get all menu contexts from an order.
+	 *
+	 * @param \WC_Order $order Order.
+	 * @return MenuContext[] Array of contexts keyed by item ID.
+	 */
+	public static function get_all_contexts_from_order( $order ) {
+		$contexts = array();
 
-            // Default to kitchen if no station hint.
-            if ( ! $station || ! isset( $groups[ $station ] ) ) {
-                $station = 'kitchen';
-            }
+		foreach ( $order->get_items() as $item ) {
+			if ( ! is_a( $item, 'WC_Order_Item_Product' ) ) {
+				continue;
+			}
 
-            $groups[ $station ][] = $item;
-        }
+			$context = self::get_context_from_order_item( $item );
+			if ( $context ) {
+				$contexts[ $item->get_id() ] = $context;
+			}
+		}
 
-        // Remove empty groups.
-        return array_filter( $groups );
-    }
+		return $contexts;
+	}
 
-    /**
-     * Check if a cart item has menu context.
-     *
-     * @param array $cart_item Cart item.
-     * @return bool
-     */
-    public static function has_context( $cart_item ) {
-        return isset( $cart_item['urst_context'] ) || isset( $cart_item['urst_menu_context'] );
-    }
+	/**
+	 * Group order items by station.
+	 *
+	 * This is what printing will use for ticket routing.
+	 *
+	 * @param \WC_Order $order Order.
+	 * @return array Groups keyed by station.
+	 */
+	public static function group_items_by_station( $order ) {
+		$groups = array(
+			'kitchen' => array(),
+			'bar'     => array(),
+			'counter' => array(),
+			'expo'    => array(),
+			'prep'    => array(),
+		);
 
-    /**
-     * Get station hint from cart item.
-     *
-     * @param array $cart_item Cart item.
-     * @return string|null
-     */
-    public static function get_station_hint( $cart_item ) {
-        $context = self::get_context_from_cart_item( $cart_item );
-        return $context ? $context->get_station_hint() : null;
-    }
+		foreach ( $order->get_items() as $item ) {
+			if ( ! is_a( $item, 'WC_Order_Item_Product' ) ) {
+				continue;
+			}
+
+			$context = self::get_context_from_order_item( $item );
+			$station = $context ? $context->get_station_hint() : null;
+
+			// Default to kitchen if no station hint.
+			if ( ! $station || ! isset( $groups[ $station ] ) ) {
+				$station = 'kitchen';
+			}
+
+			$groups[ $station ][] = $item;
+		}
+
+		// Remove empty groups.
+		return array_filter( $groups );
+	}
+
+	/**
+	 * Check if a cart item has menu context.
+	 *
+	 * @param array $cart_item Cart item.
+	 * @return bool
+	 */
+	public static function has_context( $cart_item ) {
+		return isset( $cart_item['urst_context'] ) || isset( $cart_item['urst_menu_context'] );
+	}
+
+	/**
+	 * Get station hint from cart item.
+	 *
+	 * @param array $cart_item Cart item.
+	 * @return string|null
+	 */
+	public static function get_station_hint( $cart_item ) {
+		$context = self::get_context_from_cart_item( $cart_item );
+		return $context ? $context->get_station_hint() : null;
+	}
 }

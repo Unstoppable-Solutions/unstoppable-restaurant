@@ -227,11 +227,7 @@ final class Unstoppable_Restaurant {
 
         // Run migration.
         $repository = \Unstoppable\Restaurant\Menu\MenuRepository::instance();
-        $migrated = $repository->migrate_from_legacy();
-
-        if ( defined( 'WP_DEBUG' ) && WP_DEBUG && $migrated > 0 ) {
-            error_log( "URST: Migrated {$migrated} menus from wp_options to CPT" );
-        }
+        $repository->migrate_from_legacy();
     }
 
     /**

@@ -99,10 +99,15 @@ class TemplateLoader {
         $template_path = $this->locate( $template_name );
 
         if ( ! file_exists( $template_path ) ) {
-            if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-                // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-                error_log( sprintf( 'Unstoppable Restaurant: Template not found: %s', $template_name ) );
-            }
+            _doing_it_wrong(
+                __METHOD__,
+                sprintf(
+                    /* translators: %s: template file name */
+                    esc_html__( 'Template not found: %s', 'unstoppable-restaurant' ),
+                    esc_html( $template_name )
+                ),
+                '2.19.0'
+            );
             return $return ? '' : null;
         }
 

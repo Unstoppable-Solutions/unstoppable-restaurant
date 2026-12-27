@@ -292,9 +292,7 @@ class ModuleManager {
      * @param string $message Error message.
      */
     private function log_error( $message ) {
-        if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-            // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-            error_log( 'Unstoppable Restaurant: ' . $message );
-        }
+        // Shown only when WP_DEBUG is on, like any WordPress developer notice.
+        _doing_it_wrong( __CLASS__, esc_html( $message ), '2.19.0' );
     }
 }

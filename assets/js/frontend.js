@@ -7,13 +7,9 @@
  * @package Unstoppable_Restaurant
  */
 
-console.log('[URST] Frontend JS file loaded');
-
 (function($) {
     'use strict';
 
-    console.log('[URST] Inside IIFE, jQuery:', typeof $);
-    
     if (typeof $ === 'undefined') {
         console.error('[URST] jQuery not available!');
         return;
@@ -86,17 +82,14 @@ console.log('[URST] Frontend JS file loaded');
             // Quantity controls - delegated events
             $(document).on('click', '.ur-quantity__btn', (e) => {
                 e.preventDefault();
-                console.log('[URST Cart] Quantity button clicked');
                 
                 const btn = e.currentTarget;
                 if (btn.disabled || btn.classList.contains('is-loading')) {
-                    console.log('[URST Cart] Button disabled or loading');
                     return;
                 }
                 
                 const cartItemKey = btn.dataset.cartItemKey;
                 const action = btn.dataset.action;
-                console.log('[URST Cart] cartItemKey:', cartItemKey, 'action:', action);
                 
                 const quantityContainer = btn.closest('.ur-quantity');
                 const quantityEl = quantityContainer.querySelector('.ur-quantity__value');
@@ -119,11 +112,9 @@ console.log('[URST] Frontend JS file loaded');
             // Remove cart item
             $(document).on('click', '[data-action="remove"]', (e) => {
                 e.preventDefault();
-                console.log('[URST Cart] Remove button clicked');
                 
                 const btn = e.currentTarget;
                 const cartItemKey = btn.dataset.cartItemKey;
-                console.log('[URST Cart] Removing cartItemKey:', cartItemKey);
                 
                 Cart.removeItem(cartItemKey, btn);
             });
@@ -269,7 +260,6 @@ console.log('[URST] Frontend JS file loaded');
             this.bindProductCardEvents();
             
             // Debug: Log cart state
-            console.log('[URST Cart] Initialized, isLoading:', this.isLoading);
         },
 
         /**
@@ -287,7 +277,6 @@ console.log('[URST] Frontend JS file loaded');
             // Auto-reset after 30 seconds to prevent permanent lock
             if (loading) {
                 this.loadingTimeout = setTimeout(() => {
-                    console.warn('[URST Cart] Loading timeout - auto-resetting isLoading');
                     this.isLoading = false;
                     this.loadingTimeout = null;
                 }, 30000);
@@ -299,11 +288,9 @@ console.log('[URST] Frontend JS file loaded');
             $(document).on('click', '.ur-product-card__add-btn', (e) => {
                 e.preventDefault();
                 e.stopPropagation();
-                console.log('[URST Cart] Product card add button clicked');
 
                 const btn = e.currentTarget;
                 if (btn.disabled || btn.classList.contains('is-loading')) {
-                    console.log('[URST Cart] Button disabled or has is-loading class');
                     return;
                 }
 
@@ -355,10 +342,8 @@ console.log('[URST] Frontend JS file loaded');
          * Add product to cart via AJAX
          */
         addToCart(productId, quantity = 1, cartItemData = {}, triggerBtn = null) {
-            console.log('[URST Cart] addToCart called, isLoading:', this.isLoading, 'product:', productId);
             
             if (this.isLoading) {
-                console.log('[URST Cart] Blocked - already loading');
                 return;
             }
 
@@ -394,7 +379,6 @@ console.log('[URST] Frontend JS file loaded');
                 requestData.cart_item_data = itemData;
             }
 
-            console.log('[URST Cart] Sending request:', requestData);
 
             $.ajax({
                 url: config.ajaxUrl,
@@ -402,7 +386,6 @@ console.log('[URST] Frontend JS file loaded');
                 timeout: 15000, // 15 second timeout
                 data: requestData,
                 success: (response) => {
-                    console.log('[URST Cart] addToCart response:', response);
                     if (response.success) {
                         CartDrawer.updateContent(response.data.html);
                         CartDrawer.updateCount(response.data.count);
@@ -434,11 +417,9 @@ console.log('[URST] Frontend JS file loaded');
                 },
                 error: (xhr, status, error) => {
                     console.error('[URST Cart] addToCart AJAX error:', status, error);
-                    console.error('[URST Cart] XHR response:', xhr.responseText);
                     this.showNotification(config.i18n.error, 'error');
                 },
                 complete: () => {
-                    console.log('[URST Cart] addToCart complete');
                     this.setLoading(false);
                     this.setButtonLoading(triggerBtn, false);
                 }
@@ -449,10 +430,8 @@ console.log('[URST] Frontend JS file loaded');
          * Update cart item quantity
          */
         updateQuantity(cartItemKey, quantity, triggerBtn = null) {
-            console.log('[URST Cart] updateQuantity called, isLoading:', this.isLoading, 'key:', cartItemKey, 'qty:', quantity);
             
             if (this.isLoading) {
-                console.log('[URST Cart] Blocked - already loading');
                 return;
             }
 
@@ -470,18 +449,12 @@ console.log('[URST] Frontend JS file loaded');
                     quantity: quantity
                 },
                 success: (response) => {
-                    console.log('[URST Cart] updateQuantity response:', response);
                     if (response.success) {
                         CartDrawer.updateContent(response.data.html);
                         CartDrawer.updateCount(response.data.count);
                         CartDrawer.updateTotal(response.data.total);
 
                         $(document.body).trigger('ur_cart_updated', [response.data]);
-                        
-                        // Log timing if available
-                        if (response.data.debug_timings) {
-                            console.log('[URST Cart] Timings:', response.data.debug_timings);
-                        }
                     } else {
                         this.showNotification(response.data?.message || config.i18n.error, 'error');
                     }
@@ -491,7 +464,6 @@ console.log('[URST] Frontend JS file loaded');
                     this.showNotification(config.i18n.error, 'error');
                 },
                 complete: () => {
-                    console.log('[URST Cart] updateQuantity complete');
                     this.setLoading(false);
                     this.setButtonLoading(triggerBtn, false);
                 }
@@ -502,10 +474,8 @@ console.log('[URST] Frontend JS file loaded');
          * Remove item from cart
          */
         removeItem(cartItemKey, triggerBtn = null) {
-            console.log('[URST Cart] removeItem called, isLoading:', this.isLoading, 'key:', cartItemKey);
             
             if (this.isLoading) {
-                console.log('[URST Cart] Blocked - already loading');
                 return;
             }
 
@@ -527,18 +497,12 @@ console.log('[URST] Frontend JS file loaded');
                     cart_item_key: cartItemKey
                 },
                 success: (response) => {
-                    console.log('[URST Cart] removeItem response:', response);
                     if (response.success) {
                         CartDrawer.updateContent(response.data.html);
                         CartDrawer.updateCount(response.data.count);
                         CartDrawer.updateTotal(response.data.total);
 
                         $(document.body).trigger('ur_cart_item_removed', [response.data]);
-                        
-                        // Log timing if available
-                        if (response.data.debug_timings) {
-                            console.log('[URST Cart] Timings:', response.data.debug_timings);
-                        }
                     } else {
                         this.showNotification(response.data?.message || config.i18n.error, 'error');
                     }
@@ -548,7 +512,6 @@ console.log('[URST] Frontend JS file loaded');
                     this.showNotification(config.i18n.error, 'error');
                 },
                 complete: () => {
-                    console.log('[URST Cart] removeItem complete');
                     this.setLoading(false);
                     if (cartItem) {
                         cartItem.classList.remove('is-removing');
@@ -1346,16 +1309,9 @@ console.log('[URST] Frontend JS file loaded');
      * Initialize on DOM ready
      */
     $(function() {
-        console.log('[URST] DOM ready, initializing modules...');
-        
         CartDrawer.init();
-        console.log('[URST] CartDrawer initialized');
-        
         Cart.init();
-        console.log('[URST] Cart initialized');
-        
         ProductModal.init();
-        console.log('[URST] ProductModal initialized');
 
         // Expose to global namespace for programmatic access
         window.UnstoppableRestaurant = {
@@ -1366,7 +1322,6 @@ console.log('[URST] Frontend JS file loaded');
             config
         };
         
-        console.log('[URST] All modules initialized, config:', config);
     });
 
 })(jQuery);

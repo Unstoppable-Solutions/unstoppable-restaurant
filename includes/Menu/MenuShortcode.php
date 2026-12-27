@@ -79,9 +79,6 @@ class MenuShortcode {
     public function render( $atts = array() ) {
         // Re-entrancy guard.
         if ( $this->running ) {
-            if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-                error_log( 'URST: unstoppable_menu recursion blocked' );
-            }
             return '<!-- URST: recursion blocked -->';
         }
         $this->running = true;

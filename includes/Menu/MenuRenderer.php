@@ -81,7 +81,6 @@ class MenuRenderer {
     public function build_payload( MenuDefinition $menu, $channel = 'web' ) {
         global $wpdb;
 
-        $start_time = microtime( true );
 
         // Create payload container.
         $payload = new MenuPayload( array(
@@ -276,11 +275,6 @@ class MenuRenderer {
             $payload->add_category( $category );
         }
 
-        // Debug timing.
-        if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-            $elapsed = round( ( microtime( true ) - $start_time ) * 1000, 2 );
-            error_log( "URST: Menu payload '{$menu->get_slug()}' built in {$elapsed}ms ({$payload->get_product_count()} products)" );
-        }
 
         /**
          * Filter the complete menu payload.

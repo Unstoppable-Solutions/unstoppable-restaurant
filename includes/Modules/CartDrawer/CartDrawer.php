@@ -76,8 +76,6 @@ class CartDrawer implements ModuleInterface {
         add_action( 'wp_ajax_nopriv_urst_remove_cart_item', array( $this, 'ajax_remove_cart_item' ) );
 
         // Diagnostic endpoint
-        add_action( 'wp_ajax_urst_cart_diagnostic', array( $this, 'ajax_cart_diagnostic' ) );
-        add_action( 'wp_ajax_nopriv_urst_cart_diagnostic', array( $this, 'ajax_cart_diagnostic' ) );
 
         // Lightweight cart HTML refresh
         add_action( 'wp_ajax_urst_get_cart_html', array( $this, 'ajax_get_cart_html' ) );
@@ -145,17 +143,10 @@ class CartDrawer implements ModuleInterface {
             wp_send_json_error( array( 'message' => __( 'Security check failed.', 'unstoppable-restaurant' ) ) );
         }
 
-        // Disable shipping during cart render for performance
-        add_filter( 'woocommerce_shipping_show_shipping_calculator', '__return_false' );
-        add_filter( 'woocommerce_cart_ready_to_calc_shipping', '__return_false' );
-
+        // get_cart_html() switches shipping off while it renders.
         $html  = $this->get_cart_html();
         $count = WC()->cart->get_cart_contents_count();
         $total = WC()->cart->get_cart_total();
-
-        // Remove our filters
-        remove_filter( 'woocommerce_shipping_show_shipping_calculator', '__return_false' );
-        remove_filter( 'woocommerce_cart_ready_to_calc_shipping', '__return_false' );
 
         wp_send_json_success( array(
             'html'    => $html,
@@ -169,20 +160,17 @@ class CartDrawer implements ModuleInterface {
      * AJAX: Add to cart.
      */
     public function ajax_add_to_cart() {
-        $timings = array();
-        $start = microtime( true );
-
         // Verify nonce.
         if ( ! check_ajax_referer( 'urst_frontend_nonce', 'nonce', false ) ) {
             wp_send_json_error( array( 'message' => __( 'Security check failed.', 'unstoppable-restaurant' ) ) );
         }
-        $timings['nonce'] = round( ( microtime( true ) - $start ) * 1000 );
 
         // Sanitize input.
         $product_id     = isset( $_POST['product_id'] ) ? absint( $_POST['product_id'] ) : 0;
         $quantity       = isset( $_POST['quantity'] ) ? absint( $_POST['quantity'] ) : 1;
         $variation_id   = isset( $_POST['variation_id'] ) ? absint( $_POST['variation_id'] ) : 0;
         $variation      = isset( $_POST['variation'] ) && is_array( $_POST['variation'] ) ? array_map( 'sanitize_text_field', wp_unslash( $_POST['variation'] ) ) : array();
+        // Only option IDs are read from this; build_cart_item_data() rebuilds and validates everything.
         $cart_item_data = isset( $_POST['cart_item_data'] ) && is_array( $_POST['cart_item_data'] ) ? wp_unslash( $_POST['cart_item_data'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 
         // Validate.
@@ -197,14 +185,14 @@ class CartDrawer implements ModuleInterface {
         // Rebuild modifier selections from the product's flow (never trust browser prices).
         $cart_item_data = $this->build_cart_item_data( $product_id, $cart_item_data );
         if ( is_wp_error( $cart_item_data ) ) {
-            wp_send_json_error( array(
-                'message' => $cart_item_data->get_error_message(),
-                'code'    => $cart_item_data->get_error_code(),
-            ) );
+            wp_send_json_error(
+                array(
+                    'message' => $cart_item_data->get_error_message(),
+                    'code'    => $cart_item_data->get_error_code(),
+                )
+            );
         }
 
-        // Add to cart.
-        $add_start = microtime( true );
         $cart_item_key = WC()->cart->add_to_cart(
             $product_id,
             $quantity,
@@ -212,7 +200,6 @@ class CartDrawer implements ModuleInterface {
             $variation,
             $cart_item_data
         );
-        $timings['add_to_cart'] = round( ( microtime( true ) - $add_start ) * 1000 );
 
         if ( ! $cart_item_key ) {
             $error_notices = wc_get_notices( 'error' );
@@ -221,58 +208,25 @@ class CartDrawer implements ModuleInterface {
             wp_send_json_error( array( 'message' => $message ) );
         }
 
-        // Disable shipping during cart render for performance
-        add_filter( 'woocommerce_shipping_enabled', '__return_false', 9999 );
-        add_filter( 'woocommerce_shipping_show_shipping_calculator', '__return_false', 9999 );
-        add_filter( 'woocommerce_cart_ready_to_calc_shipping', '__return_false', 9999 );
-        add_filter( 'woocommerce_cart_needs_shipping', '__return_false', 9999 );
-
-        // Get updated cart HTML - this is often the slow part.
-        $html_start = microtime( true );
-        $html = $this->get_cart_html();
-        $timings['get_cart_html'] = round( ( microtime( true ) - $html_start ) * 1000 );
-
-        // Remove our filters
-        remove_filter( 'woocommerce_shipping_enabled', '__return_false', 9999 );
-        remove_filter( 'woocommerce_shipping_show_shipping_calculator', '__return_false', 9999 );
-        remove_filter( 'woocommerce_cart_ready_to_calc_shipping', '__return_false', 9999 );
-        remove_filter( 'woocommerce_cart_needs_shipping', '__return_false', 9999 );
-
-        // Get count and total.
-        $count_start = microtime( true );
-        $count = WC()->cart->get_cart_contents_count();
-        $total = WC()->cart->get_cart_total();
-        $timings['count_total'] = round( ( microtime( true ) - $count_start ) * 1000 );
-
-        $timings['total_ms'] = round( ( microtime( true ) - $start ) * 1000 );
-
-        // Log if slow (> 2 seconds).
-        if ( $timings['total_ms'] > 2000 ) {
-            error_log( '[URST SLOW CART] add_to_cart timings: ' . wp_json_encode( $timings ) );
-        }
-
-        wp_send_json_success( array(
-            'message'       => __( 'Added to cart!', 'unstoppable-restaurant' ),
-            'html'          => $html,
-            'count'         => $count,
-            'total'         => $total,
-            'cart_item_key' => $cart_item_key,
-            'debug_timings' => $timings, // Include in response for debugging.
-        ) );
+        wp_send_json_success(
+            array(
+                'message'       => __( 'Added to cart!', 'unstoppable-restaurant' ),
+                'html'          => $this->get_cart_html(),
+                'count'         => WC()->cart->get_cart_contents_count(),
+                'total'         => WC()->cart->get_cart_total(),
+                'cart_item_key' => $cart_item_key,
+            )
+        );
     }
 
     /**
      * AJAX: Update cart item quantity.
      */
     public function ajax_update_cart_item() {
-        $timings = array();
-        $start = microtime( true );
-
         // Verify nonce.
         if ( ! check_ajax_referer( 'urst_frontend_nonce', 'nonce', false ) ) {
             wp_send_json_error( array( 'message' => __( 'Security check failed.', 'unstoppable-restaurant' ) ) );
         }
-        $timings['nonce'] = round( ( microtime( true ) - $start ) * 1000 );
 
         // Sanitize input.
         $cart_item_key = isset( $_POST['cart_item_key'] ) ? sanitize_text_field( wp_unslash( $_POST['cart_item_key'] ) ) : '';
@@ -283,53 +237,25 @@ class CartDrawer implements ModuleInterface {
             wp_send_json_error( array( 'message' => __( 'Invalid cart item.', 'unstoppable-restaurant' ) ) );
         }
 
-        $update_start = microtime( true );
         WC()->cart->set_quantity( $cart_item_key, $quantity );
-        $timings['set_quantity'] = round( ( microtime( true ) - $update_start ) * 1000 );
 
-        // Disable shipping during cart render for performance
-        add_filter( 'woocommerce_shipping_show_shipping_calculator', '__return_false' );
-        add_filter( 'woocommerce_cart_ready_to_calc_shipping', '__return_false' );
-
-        $html_start = microtime( true );
-        $html = $this->get_cart_html();
-        $timings['get_cart_html'] = round( ( microtime( true ) - $html_start ) * 1000 );
-
-        // Remove filters
-        remove_filter( 'woocommerce_shipping_show_shipping_calculator', '__return_false' );
-        remove_filter( 'woocommerce_cart_ready_to_calc_shipping', '__return_false' );
-
-        $count_start = microtime( true );
-        $count = WC()->cart->get_cart_contents_count();
-        $total = WC()->cart->get_cart_total();
-        $timings['count_total'] = round( ( microtime( true ) - $count_start ) * 1000 );
-
-        $timings['total_ms'] = round( ( microtime( true ) - $start ) * 1000 );
-
-        if ( $timings['total_ms'] > 2000 ) {
-            error_log( '[URST SLOW CART] update_cart_item timings: ' . wp_json_encode( $timings ) );
-        }
-
-        wp_send_json_success( array(
-            'html'          => $html,
-            'count'         => $count,
-            'total'         => $total,
-            'debug_timings' => $timings,
-        ) );
+        wp_send_json_success(
+            array(
+                'html'  => $this->get_cart_html(),
+                'count' => WC()->cart->get_cart_contents_count(),
+                'total' => WC()->cart->get_cart_total(),
+            )
+        );
     }
 
     /**
      * AJAX: Remove cart item.
      */
     public function ajax_remove_cart_item() {
-        $timings = array();
-        $start = microtime( true );
-
         // Verify nonce.
         if ( ! check_ajax_referer( 'urst_frontend_nonce', 'nonce', false ) ) {
             wp_send_json_error( array( 'message' => __( 'Security check failed.', 'unstoppable-restaurant' ) ) );
         }
-        $timings['nonce'] = round( ( microtime( true ) - $start ) * 1000 );
 
         // Sanitize input.
         $cart_item_key = isset( $_POST['cart_item_key'] ) ? sanitize_text_field( wp_unslash( $_POST['cart_item_key'] ) ) : '';
@@ -339,40 +265,16 @@ class CartDrawer implements ModuleInterface {
             wp_send_json_error( array( 'message' => __( 'Invalid cart item.', 'unstoppable-restaurant' ) ) );
         }
 
-        $remove_start = microtime( true );
         WC()->cart->remove_cart_item( $cart_item_key );
-        $timings['remove_item'] = round( ( microtime( true ) - $remove_start ) * 1000 );
 
-        // Disable shipping during cart render for performance
-        add_filter( 'woocommerce_shipping_show_shipping_calculator', '__return_false' );
-        add_filter( 'woocommerce_cart_ready_to_calc_shipping', '__return_false' );
-
-        $html_start = microtime( true );
-        $html = $this->get_cart_html();
-        $timings['get_cart_html'] = round( ( microtime( true ) - $html_start ) * 1000 );
-
-        // Remove filters
-        remove_filter( 'woocommerce_shipping_show_shipping_calculator', '__return_false' );
-        remove_filter( 'woocommerce_cart_ready_to_calc_shipping', '__return_false' );
-
-        $count_start = microtime( true );
-        $count = WC()->cart->get_cart_contents_count();
-        $total = WC()->cart->get_cart_total();
-        $timings['count_total'] = round( ( microtime( true ) - $count_start ) * 1000 );
-
-        $timings['total_ms'] = round( ( microtime( true ) - $start ) * 1000 );
-
-        if ( $timings['total_ms'] > 2000 ) {
-            error_log( '[URST SLOW CART] remove_cart_item timings: ' . wp_json_encode( $timings ) );
-        }
-
-        wp_send_json_success( array(
-            'html'    => $html,
-            'count'   => $count,
-            'total'   => $total,
-            'isEmpty' => WC()->cart->is_empty(),
-            'debug_timings' => $timings,
-        ) );
+        wp_send_json_success(
+            array(
+                'html'    => $this->get_cart_html(),
+                'count'   => WC()->cart->get_cart_contents_count(),
+                'total'   => WC()->cart->get_cart_total(),
+                'isEmpty' => WC()->cart->is_empty(),
+            )
+        );
     }
 
     /**
@@ -520,101 +422,4 @@ class CartDrawer implements ModuleInterface {
         return $fragments;
     }
 
-    /**
-     * AJAX: Cart diagnostic - helps identify what's causing slow cart operations.
-     */
-    public function ajax_cart_diagnostic() {
-        $start_time = microtime( true );
-        $steps = array();
-
-        // Step 1: Basic response
-        $steps['start'] = array(
-            'time' => 0,
-            'status' => 'ok',
-        );
-
-        // Step 2: Nonce check
-        $nonce_start = microtime( true );
-        $nonce_valid = check_ajax_referer( 'urst_frontend_nonce', 'nonce', false );
-        $steps['nonce_check'] = array(
-            'time' => round( ( microtime( true ) - $nonce_start ) * 1000, 2 ),
-            'status' => $nonce_valid ? 'ok' : 'failed',
-        );
-
-        // Step 3: WC Cart access
-        $wc_start = microtime( true );
-        $cart_exists = WC()->cart !== null;
-        $steps['wc_cart_access'] = array(
-            'time' => round( ( microtime( true ) - $wc_start ) * 1000, 2 ),
-            'status' => $cart_exists ? 'ok' : 'failed',
-        );
-
-        // Step 4: Get cart count
-        if ( $cart_exists ) {
-            $count_start = microtime( true );
-            $count = WC()->cart->get_cart_contents_count();
-            $steps['cart_count'] = array(
-                'time' => round( ( microtime( true ) - $count_start ) * 1000, 2 ),
-                'status' => 'ok',
-                'count' => $count,
-            );
-        }
-
-        // Step 5: Get cart items
-        if ( $cart_exists ) {
-            $items_start = microtime( true );
-            $items = WC()->cart->get_cart();
-            $steps['cart_items'] = array(
-                'time' => round( ( microtime( true ) - $items_start ) * 1000, 2 ),
-                'status' => 'ok',
-                'items' => count( $items ),
-            );
-        }
-
-        // Step 6: Render cart HTML
-        if ( $cart_exists ) {
-            $render_start = microtime( true );
-            $html = $this->get_cart_html();
-            $steps['render_html'] = array(
-                'time' => round( ( microtime( true ) - $render_start ) * 1000, 2 ),
-                'status' => 'ok',
-                'html_length' => strlen( $html ),
-            );
-        }
-
-        // Step 7: Get total
-        if ( $cart_exists ) {
-            $total_start = microtime( true );
-            $total = WC()->cart->get_cart_total();
-            $steps['cart_total'] = array(
-                'time' => round( ( microtime( true ) - $total_start ) * 1000, 2 ),
-                'status' => 'ok',
-            );
-        }
-
-        $total_time = round( ( microtime( true ) - $start_time ) * 1000, 2 );
-
-        // List active plugins that might affect cart
-        $active_plugins = get_option( 'active_plugins', array() );
-        $cart_related_plugins = array_filter( $active_plugins, function( $plugin ) {
-            $keywords = array( 'cart', 'shipping', 'payment', 'checkout', 'woo', 'order', 'discount', 'coupon', 'reward', 'points' );
-            foreach ( $keywords as $keyword ) {
-                if ( stripos( $plugin, $keyword ) !== false ) {
-                    return true;
-                }
-            }
-            return false;
-        });
-
-        wp_send_json_success( array(
-            'total_time_ms' => $total_time,
-            'steps' => $steps,
-            'php_max_execution' => ini_get( 'max_execution_time' ),
-            'php_memory_limit' => ini_get( 'memory_limit' ),
-            'cart_related_plugins' => array_values( $cart_related_plugins ),
-            'message' => $total_time > 1000 
-                ? 'SLOW: Cart operations taking over 1 second. Check cart_related_plugins list.'
-                : 'OK: Cart operations are fast.',
-        ) );
-    }
 }

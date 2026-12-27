@@ -110,10 +110,15 @@ class LayoutRegistry {
     public function register( array $args ) {
         // Validate required fields.
         if ( empty( $args['id'] ) || empty( $args['label'] ) || empty( $args['template'] ) ) {
-            if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-                // translators: %s is the layout ID or 'unknown'.
-                error_log( sprintf( 'Unstoppable Restaurant: Failed to register layout "%s". Missing required fields.', $args['id'] ?? 'unknown' ) );
-            }
+            _doing_it_wrong(
+                __METHOD__,
+                sprintf(
+                    /* translators: %s: layout ID or "unknown" */
+                    esc_html__( 'Layout "%s" is missing an id, label or template.', 'unstoppable-restaurant' ),
+                    esc_html( $args['id'] ?? 'unknown' )
+                ),
+                '2.19.0'
+            );
             return false;
         }
 
@@ -121,10 +126,15 @@ class LayoutRegistry {
 
         // Check for duplicates.
         if ( isset( $this->layouts[ $id ] ) ) {
-            if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-                // translators: %s is the layout ID.
-                error_log( sprintf( 'Unstoppable Restaurant: Layout "%s" is already registered.', $id ) );
-            }
+            _doing_it_wrong(
+                __METHOD__,
+                sprintf(
+                    /* translators: %s: layout ID */
+                    esc_html__( 'Layout "%s" is already registered.', 'unstoppable-restaurant' ),
+                    esc_html( $id )
+                ),
+                '2.19.0'
+            );
             return false;
         }
 

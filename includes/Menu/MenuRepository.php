@@ -399,10 +399,8 @@ final class MenuRepository {
                 ) );
                 $migrated++;
             } catch ( \Exception $e ) {
-                // Log but continue.
-                if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-                    error_log( 'URST: Menu migration failed: ' . $e->getMessage() );
-                }
+                // Skip this menu and keep migrating the rest.
+                _doing_it_wrong( __METHOD__, esc_html( $e->getMessage() ), '2.19.0' );
             }
         }
 

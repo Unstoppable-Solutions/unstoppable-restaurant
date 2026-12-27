@@ -52,15 +52,6 @@ class Assets {
      * Enqueue frontend assets.
      */
     public function enqueue_frontend_assets() {
-        // Debug mode: skip all JS if URST_DISABLE_JS is defined.
-        $disable_js = defined( 'URST_DISABLE_JS' ) && URST_DISABLE_JS;
-        
-        // Also check for URST_NO_JS (simpler constant name).
-        if ( defined( 'URST_NO_JS' ) && URST_NO_JS ) {
-            $disable_js = true;
-        }
-        
-
         // Design system CSS - always load (lightweight).
         wp_enqueue_style(
             'urst-design-system',
@@ -77,10 +68,6 @@ class Assets {
             URST_VERSION
         );
 
-        // Skip JS entirely if disabled.
-        if ( $disable_js ) {
-            return;
-        }
 
         // Frontend JS - only register, will be enqueued when needed.
         wp_register_script(

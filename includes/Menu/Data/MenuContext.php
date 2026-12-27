@@ -389,15 +389,6 @@ class MenuContext implements \JsonSerializable {
             }
         }
 
-        // Log fallback creation in debug mode.
-        if ( defined( 'URST_DEBUG_CONTEXT' ) && URST_DEBUG_CONTEXT ) {
-            error_log( sprintf(
-                'URST Context: Created fallback context [menu=%s, channel=%s]',
-                $data['menu_slug'],
-                $channel
-            ) );
-        }
-
         return new self( $data );
     }
 

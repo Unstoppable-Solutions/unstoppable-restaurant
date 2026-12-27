@@ -152,26 +152,8 @@ class MenuCartIntegration {
         // FALLBACK: If no context provided, create default.
         // This ensures every cart item has context (silent fallback).
         if ( ! $context ) {
-            $channel = isset( $_POST['urst_channel'] ) ? sanitize_key( $_POST['urst_channel'] ) : 'web';
+            $channel = isset( $_POST['urst_channel'] ) ? sanitize_key( wp_unslash( $_POST['urst_channel'] ) ) : 'web';
             $context = MenuContext::create_default( $channel );
-            
-            // Log for debugging.
-            if ( defined( 'URST_DEBUG_CONTEXT' ) && URST_DEBUG_CONTEXT ) {
-                error_log( sprintf(
-                    'URST Context: Created default for product %d (no context in POST)',
-                    $product_id
-                ) );
-            }
-        } else {
-            // Log capture.
-            if ( defined( 'URST_DEBUG_CONTEXT' ) && URST_DEBUG_CONTEXT ) {
-                error_log( sprintf(
-                    'URST Context: Captured for product %d - menu=%s, channel=%s',
-                    $product_id,
-                    $context->get_menu_slug(),
-                    $context->get_channel()
-                ) );
-            }
         }
 
         // Store as array (not object) for serialization.
@@ -222,15 +204,6 @@ class MenuCartIntegration {
         if ( $context ) {
             // Store context as order item meta.
             $item->add_meta_data( '_urst_context', $context, true );
-            
-            // Log transfer.
-            if ( defined( 'URST_DEBUG_CONTEXT' ) && URST_DEBUG_CONTEXT ) {
-                error_log( sprintf(
-                    'URST Context: Copied to order item %d - menu=%s',
-                    $item->get_id(),
-                    $context['menu_slug'] ?? 'unknown'
-                ) );
-            }
         }
     }
 
@@ -282,16 +255,6 @@ class MenuCartIntegration {
         );
 
         $order->update_meta_data( '_urst_order_context', $summary );
-        
-        // Log summary creation.
-        if ( defined( 'URST_DEBUG_CONTEXT' ) && URST_DEBUG_CONTEXT ) {
-            error_log( sprintf(
-                'URST Context: Order %d summary - menus=%s, channel=%s',
-                $order->get_id(),
-                implode( ',', $menus_used ),
-                $summary['channel']
-            ) );
-        }
     }
 
     /**
@@ -317,14 +280,6 @@ class MenuCartIntegration {
         $context = MenuContext::create_default( 'pos' ); // Assume POS for programmatic.
         $item->add_meta_data( '_urst_context', $context->to_array(), true );
         $item->save_meta_data();
-        
-        // Log fallback.
-        if ( defined( 'URST_DEBUG_CONTEXT' ) && URST_DEBUG_CONTEXT ) {
-            error_log( sprintf(
-                'URST Context: Fallback created for programmatic order item %d',
-                $item_id
-            ) );
-        }
     }
 
     /**

@@ -162,10 +162,6 @@ final class MenuPayloadBuilder {
         $elapsed = round( ( microtime( true ) - $start_time ) * 1000, 2 );
         $payload->set_meta( 'build_time_ms', $elapsed );
 
-        // Debug logging.
-        if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-            error_log( "URST: MenuPayloadBuilder built '{$menu->get_slug()}' in {$elapsed}ms (" . count( $products_data ) . " products)" );
-        }
 
         /**
          * Filter the complete menu payload.

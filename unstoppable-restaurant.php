@@ -104,7 +104,6 @@ final class Unstoppable_Restaurant {
      */
     private function init_hooks() {
         // Load textdomain.
-        add_action( 'init', array( $this, 'load_textdomain' ), 5 );
 
         // Initialize plugin after init (after textdomain loaded).
         add_action( 'init', array( $this, 'init' ), 10 );
@@ -120,19 +119,6 @@ final class Unstoppable_Restaurant {
 
         // Add settings link on plugins page.
         add_filter( 'plugin_action_links_' . URST_PLUGIN_BASENAME, array( $this, 'add_plugin_action_links' ) );
-    }
-
-    /**
-     * Load plugin textdomain.
-     *
-     * @since 2.5.2
-     */
-    public function load_textdomain() {
-        load_plugin_textdomain(
-            'unstoppable-restaurant',
-            false,
-            dirname( URST_PLUGIN_BASENAME ) . '/languages'
-        );
     }
 
     /**

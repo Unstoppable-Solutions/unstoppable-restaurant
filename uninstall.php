@@ -15,25 +15,60 @@
 
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 
-$urst_options = array(
-	'urst_settings',
-	'urst_product_labels',
-	'urst_menu_migration_complete',
-	'urst_health_warnings_dismissed',
-	'urst_health_warnings_dismissed_time',
-);
+/**
+ * Remove this plugin's settings and transients from the current site.
+ */
+function urst_uninstall_site() {
+	global $wpdb;
 
-foreach ( $urst_options as $urst_option ) {
-	delete_option( $urst_option );
+	$urst_options = array(
+		'urst_settings',
+		'urst_version',
+		'urst_install_date',
+		'urst_product_labels',
+		'urst_menu_definitions',
+		'urst_menu_migration_complete',
+		'urst_schedule',
+		'urst_closures',
+		'urst_service_types',
+		'urst_welcome_notice_dismissed',
+		'urst_review_notice_dismissed',
+		'urst_health_warnings_dismissed',
+		'urst_health_warnings_dismissed_time',
+	);
+
+	foreach ( $urst_options as $urst_option ) {
+		delete_option( $urst_option );
+	}
+
+	delete_transient( 'urst_flash_notices' );
+
+	// Short-lived transients: modifier validation warnings (urst_modifier_warnings_{post_id})
+	// and the product list cache (urst_menu_v2, urst_menu_v2_{hash}).
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-time cleanup on uninstall; no API exists to delete transients by prefix.
+	$wpdb->query(
+		$wpdb->prepare(
+			"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s",
+			$wpdb->esc_like( '_transient_urst_modifier_warnings_' ) . '%',
+			$wpdb->esc_like( '_transient_timeout_urst_modifier_warnings_' ) . '%',
+			$wpdb->esc_like( '_transient_urst_menu_v2' ) . '%',
+			$wpdb->esc_like( '_transient_timeout_urst_menu_v2' ) . '%'
+		)
+	);
 }
 
-// Short-lived per-post modifier validation warnings (urst_modifier_warnings_{post_id}).
-global $wpdb;
-// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-time cleanup on uninstall; no API exists to delete transients by prefix.
-$wpdb->query(
-	$wpdb->prepare(
-		"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s",
-		$wpdb->esc_like( '_transient_urst_modifier_warnings_' ) . '%',
-		$wpdb->esc_like( '_transient_timeout_urst_modifier_warnings_' ) . '%'
-	)
-);
+if ( is_multisite() ) {
+	$urst_site_ids = get_sites(
+		array(
+			'fields' => 'ids',
+			'number' => 0,
+		)
+	);
+	foreach ( $urst_site_ids as $urst_site_id ) {
+		switch_to_blog( $urst_site_id );
+		urst_uninstall_site();
+		restore_current_blog();
+	}
+} else {
+	urst_uninstall_site();
+}

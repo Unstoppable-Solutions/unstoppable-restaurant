@@ -85,7 +85,7 @@ final class MenuPayload implements \JsonSerializable, \Countable, \IteratorAggre
 		);
 
 		$this->categories = isset( $data['categories'] ) ? $data['categories'] : array();
-		$this->sections   = isset( $data['sections'] ) ? $data['sections'] : array(); // Phase 7.3
+		$this->sections   = isset( $data['sections'] ) ? $data['sections'] : array(); // Phase 7.3.
 		$this->products   = isset( $data['products'] ) ? $data['products'] : array();
 
 		$this->meta = array_merge(
@@ -93,8 +93,8 @@ final class MenuPayload implements \JsonSerializable, \Countable, \IteratorAggre
 				'generated_at'   => current_time( 'c' ),
 				'product_count'  => count( $this->products ),
 				'category_count' => count( $this->categories ),
-				'section_count'  => count( $this->sections ), // Phase 7.3
-				'has_sections'   => ! empty( $this->sections ), // Phase 7.3
+				'section_count'  => count( $this->sections ), // Phase 7.3.
+				'has_sections'   => ! empty( $this->sections ), // Phase 7.3.
 				'channel'        => 'web',
 			),
 			isset( $data['meta'] ) ? $data['meta'] : array()
@@ -145,12 +145,12 @@ final class MenuPayload implements \JsonSerializable, \Countable, \IteratorAggre
 	 * Get a specific menu setting.
 	 *
 	 * @param string $key     Setting key.
-	 * @param mixed  $default Default value.
+	 * @param mixed  $default_value Default value.
 	 * @return mixed
 	 */
-	public function get_setting( $key, $default = null ) {
+	public function get_setting( $key, $default_value = null ) {
 		$settings = $this->get_menu_settings();
-		return isset( $settings[ $key ] ) ? $settings[ $key ] : $default;
+		return isset( $settings[ $key ] ) ? $settings[ $key ] : $default_value;
 	}
 
 	/**
@@ -376,11 +376,11 @@ final class MenuPayload implements \JsonSerializable, \Countable, \IteratorAggre
 	 * Get a specific meta value.
 	 *
 	 * @param string $key     Meta key.
-	 * @param mixed  $default Default value.
+	 * @param mixed  $default_value Default value.
 	 * @return mixed
 	 */
-	public function get_meta_value( $key, $default = null ) {
-		return isset( $this->meta[ $key ] ) ? $this->meta[ $key ] : $default;
+	public function get_meta_value( $key, $default_value = null ) {
+		return isset( $this->meta[ $key ] ) ? $this->meta[ $key ] : $default_value;
 	}
 
 	/**
@@ -439,7 +439,7 @@ final class MenuPayload implements \JsonSerializable, \Countable, \IteratorAggre
 		return array(
 			'menu'       => $this->menu,
 			'categories' => $this->categories,
-			'sections'   => $this->sections, // Phase 7.3
+			'sections'   => $this->sections, // Phase 7.3.
 			'products'   => $this->products,
 			'meta'       => $this->meta,
 		);

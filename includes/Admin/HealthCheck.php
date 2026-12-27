@@ -230,7 +230,9 @@ class HealthCheck {
 	private function check_shortcode() {
 		global $wpdb;
 
-		// Check if any page contains our shortcode.
+		// Check if any page contains our shortcode. Runs on plugin screens only; WordPress
+		// has no API for finding a shortcode in post content.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$found = $wpdb->get_var(
 			"
             SELECT ID FROM {$wpdb->posts}

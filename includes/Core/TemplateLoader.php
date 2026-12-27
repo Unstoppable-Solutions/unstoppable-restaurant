@@ -94,10 +94,10 @@ class TemplateLoader {
 	 *
 	 * @param string $template_name Template name.
 	 * @param array  $args          Template arguments.
-	 * @param bool   $return        Whether to return or echo.
+	 * @param bool   $return_output        Whether to return or echo.
 	 * @return string|void
 	 */
-	public function get( $template_name, $args = array(), $return = false ) {
+	public function get( $template_name, $args = array(), $return_output = false ) {
 		$template_path = $this->locate( $template_name );
 
 		if ( ! file_exists( $template_path ) ) {
@@ -110,7 +110,7 @@ class TemplateLoader {
 				),
 				'2.19.0'
 			);
-			return $return ? '' : null;
+			return $return_output ? '' : null;
 		}
 
 		/**
@@ -122,7 +122,7 @@ class TemplateLoader {
 		 */
 		do_action( 'urst_before_template', $template_name, $args );
 
-		if ( $return ) {
+		if ( $return_output ) {
 			ob_start();
 		}
 
@@ -141,7 +141,7 @@ class TemplateLoader {
 		 */
 		do_action( 'urst_after_template', $template_name, $args );
 
-		if ( $return ) {
+		if ( $return_output ) {
 			return ob_get_clean();
 		}
 	}

@@ -195,7 +195,7 @@ final class MenuRepository {
 		$post_id = wp_insert_post( $post_data, true );
 
 		if ( is_wp_error( $post_id ) ) {
-			throw new \RuntimeException( $post_id->get_error_message() );
+			throw new \RuntimeException( esc_html( $post_id->get_error_message() ) );
 		}
 
 		// Save meta.

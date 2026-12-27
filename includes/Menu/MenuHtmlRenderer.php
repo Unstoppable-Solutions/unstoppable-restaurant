@@ -39,7 +39,7 @@ class MenuHtmlRenderer {
 	 * This is the single entry point for menu HTML output.
 	 *
 	 * @param MenuDefinition $menu    Menu definition.
-	 * @param string         $channel Channel: web | qr | kiosk | pos
+	 * @param string         $channel Channel: web | qr | kiosk | pos.
 	 * @return string Rendered HTML.
 	 */
 	public static function render( MenuDefinition $menu, $channel = 'web' ) {

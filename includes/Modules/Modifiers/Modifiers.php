@@ -538,7 +538,7 @@ class Modifiers implements ModuleInterface {
 		$saving[ $post_id ] = true;
 
 		if ( ! isset( $_POST['urst_modifier_nonce'] ) ||
-			! wp_verify_nonce( $_POST['urst_modifier_nonce'], 'urst_save_modifier_flow' ) ) {
+			! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['urst_modifier_nonce'] ) ), 'urst_save_modifier_flow' ) ) {
 			unset( $saving[ $post_id ] );
 			return;
 		}
@@ -555,7 +555,9 @@ class Modifiers implements ModuleInterface {
 
 		// Save groups with validation.
 		if ( isset( $_POST['urst_groups'] ) ) {
-			$groups = json_decode( stripslashes( $_POST['urst_groups'] ), true );
+			// JSON from the flow editor; every group and option is validated and sanitized below
+			// (validate_groups() and sanitize_groups_for_save()).
+			$groups = json_decode( wp_unslash( $_POST['urst_groups'] ), true ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 			if ( is_array( $groups ) ) {
 				// Validate groups before saving.
 				$validation = $this->validate_groups( $groups );

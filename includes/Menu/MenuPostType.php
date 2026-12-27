@@ -85,7 +85,7 @@ class MenuPostType {
 			'labels'             => $labels,
 			'public'             => false,
 			'publicly_queryable' => false,
-			'show_ui'            => false, // We use our own admin page
+			'show_ui'            => false, // We use our own admin page.
 			'show_in_menu'       => false,
 			'query_var'          => false,
 			'rewrite'            => false,
@@ -93,7 +93,7 @@ class MenuPostType {
 			'has_archive'        => false,
 			'hierarchical'       => false,
 			'supports'           => array( 'title' ),
-			'show_in_rest'       => true, // Enable REST API
+			'show_in_rest'       => true, // Enable REST API.
 			'rest_base'          => 'urst-menus',
 		);
 

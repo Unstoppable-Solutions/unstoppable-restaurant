@@ -205,7 +205,7 @@ class ScheduleManager {
 				$open_time = new \DateTime( $date_str . ' ' . $window['start'], wp_timezone() );
 
 				// If today, check if window is still upcoming or current.
-				if ( $i === 0 ) {
+				if ( 0 === $i ) {
 					$close_time = new \DateTime( $date_str . ' ' . $window['end'], wp_timezone() );
 
 					// Handle overnight windows.
@@ -537,13 +537,13 @@ class ScheduleManager {
 
 		return array(
 			self::SERVICE_PICKUP => array(
-				0 => $default_window, // Sunday
-				1 => $default_window, // Monday
-				2 => $default_window, // Tuesday
-				3 => $default_window, // Wednesday
-				4 => $default_window, // Thursday
-				5 => $default_window, // Friday
-				6 => $default_window, // Saturday
+				0 => $default_window, // Sunday.
+				1 => $default_window, // Monday.
+				2 => $default_window, // Tuesday.
+				3 => $default_window, // Wednesday.
+				4 => $default_window, // Thursday.
+				5 => $default_window, // Friday.
+				6 => $default_window, // Saturday.
 			),
 		);
 	}

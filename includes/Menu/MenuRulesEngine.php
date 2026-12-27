@@ -61,7 +61,7 @@ final class MenuRulesEngine {
 	 * This is THE method to call before rendering a menu.
 	 *
 	 * @param MenuDefinition $menu    Menu to evaluate.
-	 * @param array          $context Optional context: ['time' => timestamp, 'channel' => 'web']
+	 * @param array          $context Optional context: ['time' => timestamp, 'channel' => 'web'].
 	 * @return bool
 	 */
 	public function is_active( MenuDefinition $menu, array $context = array() ) {
@@ -84,7 +84,9 @@ final class MenuRulesEngine {
 		}
 
 		// Get evaluation time.
-		$time = isset( $context['time'] ) ? $context['time'] : current_time( 'timestamp' );
+		// Rules compare against the store's local clock, and this engine works on WordPress
+		// local timestamps read back with gmdate(), so the local timestamp is what it needs.
+		$time = isset( $context['time'] ) ? $context['time'] : current_time( 'timestamp' ); // phpcs:ignore WordPress.DateTime.CurrentTimeTimestamp.Requested
 
 		// Evaluate each rule type.
 		$checks = array(
@@ -133,7 +135,9 @@ final class MenuRulesEngine {
 			return null; // No rules = active.
 		}
 
-		$time = isset( $context['time'] ) ? $context['time'] : current_time( 'timestamp' );
+		// Rules compare against the store's local clock, and this engine works on WordPress
+		// local timestamps read back with gmdate(), so the local timestamp is what it needs.
+		$time = isset( $context['time'] ) ? $context['time'] : current_time( 'timestamp' ); // phpcs:ignore WordPress.DateTime.CurrentTimeTimestamp.Requested
 
 		if ( ! $this->check_day_of_week( $rules, $time ) ) {
 			$day_name = date_i18n( 'l', $time );
@@ -240,7 +244,7 @@ final class MenuRulesEngine {
 	 *
 	 * Returns menus that pass ALL rules.
 	 *
-	 * @param string $channel Channel: web | qr | kiosk | pos
+	 * @param string $channel Channel: web | qr | kiosk | pos.
 	 * @param array  $context Optional context.
 	 * @return MenuDefinition[]
 	 */
@@ -280,7 +284,7 @@ final class MenuRulesEngine {
 	/**
 	 * Get the best menu for a channel (highest priority active menu).
 	 *
-	 * @param string $channel Channel: web | qr | kiosk | pos
+	 * @param string $channel Channel: web | qr | kiosk | pos.
 	 * @param array  $context Optional context.
 	 * @return MenuDefinition|null
 	 */

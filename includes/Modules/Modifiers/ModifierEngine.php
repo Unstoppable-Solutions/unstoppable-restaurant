@@ -230,25 +230,22 @@ class ModifierEngine {
 		if ( in_array( $option_id, $current, true ) ) {
 			// Remove.
 			$current = array_diff( $current, array( $option_id ) );
-		} else {
-			// Add (checking max).
-			if ( $group->max_select > 0 && count( $current ) >= $group->max_select ) {
-				// At max - for single type, replace; for multiple, block.
-				if ( ModifierGroup::TYPE_SINGLE === $group->type ) {
-					$current = array( $option_id );
-				} else {
-					return array(
-						'valid' => false,
-						'error' => sprintf(
-							/* translators: %d: maximum selections */
-							__( 'Maximum %d selections allowed.', 'unstoppable-restaurant' ),
-							$group->max_select
-						),
-					);
-				}
+		} elseif ( $group->max_select > 0 && count( $current ) >= $group->max_select ) {
+			// Add, but at max: for single type, replace; for multiple, block.
+			if ( ModifierGroup::TYPE_SINGLE === $group->type ) {
+				$current = array( $option_id );
 			} else {
-				$current[] = $option_id;
+				return array(
+					'valid' => false,
+					'error' => sprintf(
+						/* translators: %d: maximum selections */
+						__( 'Maximum %d selections allowed.', 'unstoppable-restaurant' ),
+						$group->max_select
+					),
+				);
 			}
+		} else {
+			$current[] = $option_id;
 		}
 
 		$this->selections[ $group_id ] = array_values( $current );

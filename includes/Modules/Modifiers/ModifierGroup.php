@@ -126,7 +126,7 @@ class ModifierGroup {
 		$count = count( $selections );
 
 		// Required check.
-		if ( $this->required && $count === 0 ) {
+		if ( $this->required && 0 === $count ) {
 			return array(
 				'valid' => false,
 				'error' => sprintf(
@@ -222,7 +222,7 @@ class ModifierGroup {
 
 		foreach ( $this->options as $option ) {
 			if ( in_array( $option->id, $selections, true ) ) {
-				$text = $option->kitchen_label ?: $option->label;
+				$text = $option->kitchen_label ? $option->kitchen_label : $option->label;
 				if ( ! empty( $text ) ) {
 					$lines[] = $text;
 				}

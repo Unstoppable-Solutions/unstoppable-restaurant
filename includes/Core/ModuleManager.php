@@ -243,25 +243,26 @@ class ModuleManager {
 	 *
 	 * @since 2.5.1
 	 * @param string $id         Module ID.
-	 * @param string $class      Full class name.
-	 * @param int    $priority   Load priority (higher = later).
+	 * @param string $class_name      Full class name.
+	 * @param int    $priority   Load priority (higher = later). Kept so add-ons that pass it keep
+	 *                           working; load order is not used yet.
 	 * @return bool True if registered successfully.
 	 */
-	public function register_module( $id, $class, $priority = 100 ) {
+	public function register_module( $id, $class_name, $priority = 100 ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed
 		if ( isset( $this->modules[ $id ] ) ) {
 			return false; // Already loaded.
 		}
 
-		if ( ! class_exists( $class ) ) {
-			$this->log_error( sprintf( 'Pro module class not found: %s', $class ) );
+		if ( ! class_exists( $class_name ) ) {
+			$this->log_error( sprintf( 'Pro module class not found: %s', $class_name ) );
 			return false;
 		}
 
 		try {
-			$module = new $class();
+			$module = new $class_name();
 
 			if ( ! $module instanceof ModuleInterface ) {
-				$this->log_error( sprintf( 'Pro module %s does not implement ModuleInterface', $class ) );
+				$this->log_error( sprintf( 'Pro module %s does not implement ModuleInterface', $class_name ) );
 				return false;
 			}
 

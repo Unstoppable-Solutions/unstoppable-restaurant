@@ -82,7 +82,7 @@ class Scheduling implements ModuleInterface {
 	 * Register global API access.
 	 */
 	public function register_global_api() {
-		// Make ScheduleManager accessible via unstoppable_restaurant()->scheduling()
+		// Make ScheduleManager accessible via unstoppable_restaurant()->scheduling().
 		add_filter(
 			'urst_scheduling_manager',
 			function () {

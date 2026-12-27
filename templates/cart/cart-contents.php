@@ -15,6 +15,10 @@
 
 defined( 'ABSPATH' ) || exit;
 
+// Variables here are local to the method that includes this file (TemplateLoader::get() or the
+// admin page's render method), not globals.
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
+
 if ( empty( $cart ) ) : ?>
 	<div class="ur-cart-empty">
 		<div class="ur-cart-empty__icon">
@@ -29,6 +33,8 @@ if ( empty( $cart ) ) : ?>
 <?php else : ?>
 	<ul class="ur-cart-items">
 		<?php
+		// WooCommerce's own cart item filters, applied so other plugins' changes show here too.
+		// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
 		foreach ( $cart as $cart_item_key => $cart_item ) :
 			$_product   = apply_filters( 'woocommerce_cart_item_product', $cart_item['data'], $cart_item, $cart_item_key );
 			$product_id = apply_filters( 'woocommerce_cart_item_product_id', $cart_item['product_id'], $cart_item, $cart_item_key );
@@ -51,7 +57,7 @@ if ( empty( $cart ) ) : ?>
 				<div class="ur-cart-item__details">
 					<h4 class="ur-cart-item__name"><?php echo esc_html( $product_name ); ?></h4>
 					
-					<?php // Placeholder for modifier summary (Phase 5) ?>
+					<?php // Placeholder for modifier summary (Phase 5). ?>
 					<?php if ( ! empty( $cart_item['ur_modifiers'] ) ) : ?>
 						<div class="ur-cart-item__modifiers">
 							<?php
@@ -68,7 +74,7 @@ if ( empty( $cart ) ) : ?>
 						</div>
 					<?php endif; ?>
 					
-					<?php // Special instructions ?>
+					<?php // Special instructions. ?>
 					<?php if ( ! empty( $cart_item['ur_special_instructions'] ) ) : ?>
 						<div class="ur-cart-item__instructions">
 							<em><?php echo esc_html( $cart_item['ur_special_instructions'] ); ?></em>

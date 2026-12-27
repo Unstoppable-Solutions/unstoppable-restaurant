@@ -255,7 +255,7 @@ class Labels implements ModuleInterface {
 	 */
 	public function save_product_labels( $post_id ) {
 		if ( ! isset( $_POST['urst_labels_nonce'] ) ||
-			! wp_verify_nonce( $_POST['urst_labels_nonce'], 'urst_save_product_labels' ) ) {
+			! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['urst_labels_nonce'] ) ), 'urst_save_product_labels' ) ) {
 			return;
 		}
 
@@ -271,8 +271,7 @@ class Labels implements ModuleInterface {
 
 		if ( isset( $_POST['urst_product_labels'] ) && is_array( $_POST['urst_product_labels'] ) ) {
 			$valid_keys = array_keys( $this->available_labels );
-			foreach ( $_POST['urst_product_labels'] as $label ) {
-				$label = sanitize_key( $label );
+			foreach ( array_map( 'sanitize_key', wp_unslash( $_POST['urst_product_labels'] ) ) as $label ) {
 				if ( in_array( $label, $valid_keys, true ) ) {
 					$labels[] = $label;
 				}

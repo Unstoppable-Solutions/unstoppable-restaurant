@@ -60,25 +60,25 @@ class MenuCartIntegration {
 	public function init() {
 		// === CART INGRESS (7.4.1) ===
 		// Add context to cart item data from POST.
-		add_filter( 'woocommerce_add_cart_item_data', array( $this, 'add_menu_context_to_cart' ), 10, 3 );
+		add_filter( 'woocommerce_add_cart_item_data', array( $this, 'add_menu_context_to_cart' ), 10, 1 );
 
 		// === CART PERSISTENCE (7.4.2) ===
 		// Restore context from session (page reload, etc).
-		add_filter( 'woocommerce_get_cart_item_from_session', array( $this, 'restore_cart_item_context' ), 10, 3 );
+		add_filter( 'woocommerce_get_cart_item_from_session', array( $this, 'restore_cart_item_context' ), 10, 2 );
 
 		// === ORDER CREATION (7.4.3) ===
 		// Transfer context to order item meta.
-		add_action( 'woocommerce_checkout_create_order_line_item', array( $this, 'save_context_to_order_item' ), 10, 4 );
+		add_action( 'woocommerce_checkout_create_order_line_item', array( $this, 'save_context_to_order_item' ), 10, 3 );
 
 		// Create order-level summary meta.
-		add_action( 'woocommerce_checkout_create_order', array( $this, 'create_order_summary' ), 10, 2 );
+		add_action( 'woocommerce_checkout_create_order', array( $this, 'create_order_summary' ), 10, 1 );
 
 		// Also handle programmatic order creation (WC_Order::add_product).
-		add_action( 'woocommerce_new_order_item', array( $this, 'ensure_order_item_context' ), 10, 3 );
+		add_action( 'woocommerce_new_order_item', array( $this, 'ensure_order_item_context' ), 10, 2 );
 
 		// === ADMIN DISPLAY ===
 		// Show which menu, section and channel each item came from on the order screen.
-		add_action( 'woocommerce_before_order_itemmeta', array( $this, 'display_context_in_admin' ), 10, 3 );
+		add_action( 'woocommerce_before_order_itemmeta', array( $this, 'display_context_in_admin' ), 10, 2 );
 
 		// Order styles for the menu context line under each item.
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_order_styles' ) );
@@ -88,11 +88,9 @@ class MenuCartIntegration {
 	 * Add menu context to cart item data (7.4.1 Cart Ingress).
 	 *
 	 * @param array $cart_item_data Cart item data.
-	 * @param int   $product_id     Product ID.
-	 * @param int   $variation_id   Variation ID.
 	 * @return array
 	 */
-	public function add_menu_context_to_cart( $cart_item_data, $product_id, $variation_id ) {
+	public function add_menu_context_to_cart( $cart_item_data ) {
 		// Already has context? Don't override (immutability).
 		if ( isset( $cart_item_data['urst_context'] ) ) {
 			return $cart_item_data;
@@ -100,17 +98,23 @@ class MenuCartIntegration {
 
 		$context = null;
 
+		// This filter runs inside an add-to-cart request that WooCommerce or our own AJAX
+		// handler has already checked. The values only label where the item came from and
+		// MenuContext sanitizes every field (absint, sanitize_title, sanitize_text_field, ...).
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing
+		$posted = wp_unslash( $_POST );
+
 		// Try JSON context object first.
 		$raw_context = null;
-		if ( isset( $_POST['menu_context'] ) ) {
-			$raw_context = $_POST['menu_context'];
-		} elseif ( isset( $_POST['urst_menu_context'] ) ) {
-			$raw_context = $_POST['urst_menu_context'];
+		if ( isset( $posted['menu_context'] ) ) {
+			$raw_context = $posted['menu_context'];
+		} elseif ( isset( $posted['urst_menu_context'] ) ) {
+			$raw_context = $posted['urst_menu_context'];
 		}
 
 		if ( $raw_context ) {
 			if ( is_string( $raw_context ) ) {
-				$raw_context = json_decode( stripslashes( $raw_context ), true );
+				$raw_context = json_decode( $raw_context, true );
 			}
 			if ( is_array( $raw_context ) ) {
 				$context = new MenuContext( $raw_context );
@@ -130,17 +134,17 @@ class MenuCartIntegration {
 				'urst_category_name' => 'category_name',
 				'urst_section_id'    => 'section_id',
 				'urst_station'       => 'station',
-				'urst_station_hint'  => 'station', // backward compat
+				'urst_station_hint'  => 'station', // Backward compat.
 				'urst_channel'       => 'channel',
 			);
 
 			foreach ( $fields as $post_key => $context_key ) {
-				// Skip if already set (station vs station_hint)
+				// Skip if already set (station vs station_hint).
 				if ( isset( $context_data[ $context_key ] ) ) {
 					continue;
 				}
-				if ( isset( $_POST[ $post_key ] ) && '' !== $_POST[ $post_key ] ) {
-					$context_data[ $context_key ] = sanitize_text_field( $_POST[ $post_key ] );
+				if ( isset( $posted[ $post_key ] ) && is_scalar( $posted[ $post_key ] ) && '' !== $posted[ $post_key ] ) {
+					$context_data[ $context_key ] = sanitize_text_field( $posted[ $post_key ] );
 				}
 			}
 
@@ -152,7 +156,7 @@ class MenuCartIntegration {
 		// FALLBACK: If no context provided, create default.
 		// This ensures every cart item has context (silent fallback).
 		if ( ! $context ) {
-			$channel = isset( $_POST['urst_channel'] ) ? sanitize_key( wp_unslash( $_POST['urst_channel'] ) ) : 'web';
+			$channel = isset( $posted['urst_channel'] ) && is_scalar( $posted['urst_channel'] ) ? sanitize_key( $posted['urst_channel'] ) : 'web';
 			$context = MenuContext::create_default( $channel );
 		}
 
@@ -166,18 +170,15 @@ class MenuCartIntegration {
 	/**
 	 * Restore menu context from session (7.4.2 Cart Persistence).
 	 *
-	 * @param array  $cart_item      Cart item.
-	 * @param array  $values         Stored values.
-	 * @param string $cart_item_key  Cart item key.
+	 * @param array $cart_item      Cart item.
+	 * @param array $values         Stored values.
 	 * @return array
 	 */
-	public function restore_cart_item_context( $cart_item, $values, $cart_item_key ) {
-		// Context is stored in session, restore it.
+	public function restore_cart_item_context( $cart_item, $values ) {
+		// Context is stored in session, restore it (urst_menu_context is the legacy key).
 		if ( isset( $values['urst_context'] ) ) {
 			$cart_item['urst_context'] = $values['urst_context'];
-		}
-		// Legacy key support.
-		elseif ( isset( $values['urst_menu_context'] ) ) {
+		} elseif ( isset( $values['urst_menu_context'] ) ) {
 			$cart_item['urst_context'] = $values['urst_menu_context'];
 		}
 
@@ -190,9 +191,8 @@ class MenuCartIntegration {
 	 * @param \WC_Order_Item_Product $item          Order item.
 	 * @param string                 $cart_item_key Cart item key.
 	 * @param array                  $values        Cart item values.
-	 * @param \WC_Order              $order         Order.
 	 */
-	public function save_context_to_order_item( $item, $cart_item_key, $values, $order ) {
+	public function save_context_to_order_item( $item, $cart_item_key, $values ) {
 		$context = null;
 
 		if ( isset( $values['urst_context'] ) ) {
@@ -213,9 +213,8 @@ class MenuCartIntegration {
 	 * This meta is what printing and Live Orders will read.
 	 *
 	 * @param \WC_Order $order     Order.
-	 * @param array     $data      Checkout data.
 	 */
-	public function create_order_summary( $order, $data ) {
+	public function create_order_summary( $order ) {
 		$cart = WC()->cart;
 		if ( ! $cart ) {
 			return;
@@ -262,9 +261,8 @@ class MenuCartIntegration {
 	 *
 	 * @param int            $item_id   Item ID.
 	 * @param \WC_Order_Item $item      Order item.
-	 * @param int            $order_id  Order ID.
 	 */
-	public function ensure_order_item_context( $item_id, $item, $order_id ) {
+	public function ensure_order_item_context( $item_id, $item ) {
 		// Only for product items.
 		if ( ! is_a( $item, 'WC_Order_Item_Product' ) ) {
 			return;
@@ -287,9 +285,8 @@ class MenuCartIntegration {
 	 *
 	 * @param int                    $item_id Item ID.
 	 * @param \WC_Order_Item_Product $item    Order item.
-	 * @param \WC_Product            $product Product.
 	 */
-	public function display_context_in_admin( $item_id, $item, $product ) {
+	public function display_context_in_admin( $item_id, $item ) {
 		// Only for line items.
 		if ( ! is_a( $item, 'WC_Order_Item_Product' ) ) {
 			return;

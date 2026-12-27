@@ -75,7 +75,7 @@ class ModifierRepository {
 		$cached    = wp_cache_get( $cache_key, self::CACHE_GROUP );
 		if ( false !== $cached ) {
 			self::$product_cache[ $product_id ] = $cached;
-			return $cached ?: null; // Convert empty string to null.
+			return $cached ? $cached : null; // Convert empty string to null.
 		}
 
 		// Check direct product assignment.
@@ -97,7 +97,7 @@ class ModifierRepository {
 
 		// Cache result (use empty string for null to differentiate from cache miss).
 		self::$product_cache[ $product_id ] = $flow;
-		wp_cache_set( $cache_key, $flow ?: '', self::CACHE_GROUP, HOUR_IN_SECONDS );
+		wp_cache_set( $cache_key, $flow ? $flow : '', self::CACHE_GROUP, HOUR_IN_SECONDS );
 
 		return $flow;
 	}
@@ -129,7 +129,7 @@ class ModifierRepository {
 		foreach ( $flows as $flow_id ) {
 			$assigned_products = get_post_meta( $flow_id, self::META_ASSIGNED_PRODUCTS, true );
 
-			if ( is_array( $assigned_products ) && in_array( $product_id, $assigned_products, false ) ) {
+			if ( is_array( $assigned_products ) && in_array( (int) $product_id, array_map( 'intval', $assigned_products ), true ) ) {
 				return self::build_flow_data( $flow_id );
 			}
 		}
@@ -164,7 +164,7 @@ class ModifierRepository {
 		foreach ( $flows as $flow_id ) {
 			$assigned_categories = get_post_meta( $flow_id, self::META_ASSIGNED_CATEGORIES, true );
 
-			if ( is_array( $assigned_categories ) && in_array( $category_id, $assigned_categories, false ) ) {
+			if ( is_array( $assigned_categories ) && in_array( (int) $category_id, array_map( 'intval', $assigned_categories ), true ) ) {
 				return self::build_flow_data( $flow_id );
 			}
 		}

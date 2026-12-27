@@ -648,56 +648,6 @@ label.urst-toggle,
     justify-content: center;
 }
 
-/* Pro Card */
-.urst-card--pro {
-    background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
-    border: none;
-    color: white;
-}
-
-.urst-card--pro h3 {
-    color: white;
-}
-
-.urst-card--pro h3 .dashicons {
-    color: var(--urst-gold);
-}
-
-.urst-card--pro p {
-    color: rgba(255,255,255,0.8);
-}
-
-.urst-card--pro ul {
-    list-style: none;
-    padding: 0;
-}
-
-.urst-card--pro li {
-    color: rgba(255,255,255,0.9);
-    padding-left: 24px;
-    position: relative;
-}
-
-.urst-card--pro li::before {
-    content: '✓';
-    position: absolute;
-    left: 0;
-    color: var(--urst-gold);
-    font-weight: bold;
-}
-
-.urst-card--pro .button {
-    background: var(--urst-gold);
-    border-color: var(--urst-gold);
-    color: #1e1b4b;
-    font-weight: 600;
-}
-
-.urst-card--pro .button:hover {
-    background: var(--urst-gold-dark);
-    border-color: var(--urst-gold-dark);
-    color: #1e1b4b;
-}
 
 /* ==========================================================================
    Submit Button

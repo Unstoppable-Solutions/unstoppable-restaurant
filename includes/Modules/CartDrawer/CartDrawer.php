@@ -75,9 +75,9 @@ class CartDrawer implements ModuleInterface {
 		add_action( 'wp_ajax_urst_remove_cart_item', array( $this, 'ajax_remove_cart_item' ) );
 		add_action( 'wp_ajax_nopriv_urst_remove_cart_item', array( $this, 'ajax_remove_cart_item' ) );
 
-		// Diagnostic endpoint
+		// Diagnostic endpoint.
 
-		// Lightweight cart HTML refresh
+		// Lightweight cart HTML refresh.
 		add_action( 'wp_ajax_urst_get_cart_html', array( $this, 'ajax_get_cart_html' ) );
 		add_action( 'wp_ajax_nopriv_urst_get_cart_html', array( $this, 'ajax_get_cart_html' ) );
 

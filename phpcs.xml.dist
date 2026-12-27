@@ -47,6 +47,8 @@
 		<properties>
 			<property name="prefixes" type="array">
 				<element value="urst"/>
+				<!-- Public API used by Pro and other add-ons: Unstoppable_Restaurant class, unstoppable_restaurant() and unstoppable_restaurant_* hooks. -->
+				<element value="unstoppable_restaurant"/>
 				<element value="URST"/>
 				<element value="Unstoppable\Restaurant"/>
 			</property>

@@ -10,6 +10,10 @@
 
 defined( 'ABSPATH' ) || exit;
 
+// Variables here are local to the method that includes this file (TemplateLoader::get() or the
+// admin page's render method), not globals.
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
+
 // Get all products.
 $all_products = wc_get_products(
 	array(
@@ -48,7 +52,7 @@ $all_categories = get_terms(
 						<input type="checkbox" 
 								name="urst_products[]" 
 								value="<?php echo esc_attr( $product_id ); ?>" 
-								<?php checked( in_array( $product_id, $products, false ) ); ?>>
+								<?php checked( in_array( (int) $product_id, array_map( 'intval', (array) $products ), true ) ); ?>>
 						<?php echo esc_html( $product->get_name() ); ?>
 					</label>
 				<?php endforeach; ?>
@@ -69,7 +73,7 @@ $all_categories = get_terms(
 						<input type="checkbox" 
 								name="urst_categories[]" 
 								value="<?php echo esc_attr( $category->term_id ); ?>" 
-								<?php checked( in_array( $category->term_id, $categories, false ) ); ?>>
+								<?php checked( in_array( (int) $category->term_id, array_map( 'intval', (array) $categories ), true ) ); ?>>
 						<?php echo esc_html( $category->name ); ?>
 					</label>
 				<?php endforeach; ?>

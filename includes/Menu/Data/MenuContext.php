@@ -157,7 +157,7 @@ class MenuContext implements \JsonSerializable {
 		$this->captured_at   = isset( $data['captured_at'] ) ? absint( $data['captured_at'] ) : time();
 		$this->version       = isset( $data['version'] ) ? sanitize_text_field( $data['version'] ) : self::VERSION;
 
-		// Backward compat: station_hint -> station
+		// Backward compat: station_hint -> station.
 		if ( ! $this->station && isset( $data['station_hint'] ) ) {
 			$this->station = $this->sanitize_station( $data['station_hint'] );
 		}
@@ -190,40 +190,85 @@ class MenuContext implements \JsonSerializable {
 		return in_array( $station, $allowed, true ) ? $station : null;
 	}
 
-	// === GETTERS ===
+	// Getters.
 
+	/**
+	 * Menu post ID.
+	 *
+	 * @return int
+	 */
 	public function get_menu_id() {
 		return $this->menu_id;
 	}
 
+	/**
+	 * Menu slug.
+	 *
+	 * @return string
+	 */
 	public function get_menu_slug() {
 		return $this->menu_slug;
 	}
 
+	/**
+	 * Menu name.
+	 *
+	 * @return string
+	 */
 	public function get_menu_name() {
 		return $this->menu_name;
 	}
 
+	/**
+	 * Ordering channel (web, qr, kiosk, pos).
+	 *
+	 * @return string
+	 */
 	public function get_channel() {
 		return $this->channel;
 	}
 
+	/**
+	 * Product category ID, if known.
+	 *
+	 * @return int|null
+	 */
 	public function get_category_id() {
 		return $this->category_id;
 	}
 
+	/**
+	 * Product category name, if known.
+	 *
+	 * @return string|null
+	 */
 	public function get_category_name() {
 		return $this->category_name;
 	}
 
+	/**
+	 * Menu section ID, if the item came from a section.
+	 *
+	 * @return string|null
+	 */
 	public function get_section_id() {
 		return $this->section_id;
 	}
 
+	/**
+	 * Menu section name, if known.
+	 *
+	 * @return string|null
+	 */
 	public function get_section_name() {
 		return $this->section_name;
 	}
 
+	/**
+	 * Kitchen station hint (kitchen, bar, ...).
+	 *
+	 * @return string|null
+	 */
 	public function get_station() {
 		return $this->station;
 	}
@@ -235,16 +280,31 @@ class MenuContext implements \JsonSerializable {
 		return $this->station;
 	}
 
+	/**
+	 * Unix time the context was captured.
+	 *
+	 * @return int
+	 */
 	public function get_captured_at() {
 		return $this->captured_at;
 	}
 
+	/**
+	 * Context schema version.
+	 *
+	 * @return int
+	 */
 	public function get_version() {
 		return $this->version;
 	}
 
-	// === PREDICATES ===
+	// Predicates.
 
+	/**
+	 * Whether a station hint is set.
+	 *
+	 * @return bool
+	 */
 	public function has_station() {
 		return null !== $this->station;
 	}
@@ -256,23 +316,43 @@ class MenuContext implements \JsonSerializable {
 		return $this->has_station();
 	}
 
+	/**
+	 * Whether the item came from a menu section.
+	 *
+	 * @return bool
+	 */
 	public function has_section() {
 		return null !== $this->section_id;
 	}
 
+	/**
+	 * Whether the item goes to the bar station.
+	 *
+	 * @return bool
+	 */
 	public function is_bar_item() {
 		return 'bar' === $this->station;
 	}
 
+	/**
+	 * Whether the item goes to the kitchen (the default station).
+	 *
+	 * @return bool
+	 */
 	public function is_kitchen_item() {
 		return 'kitchen' === $this->station || null === $this->station;
 	}
 
+	/**
+	 * Whether the context names a menu.
+	 *
+	 * @return bool
+	 */
 	public function is_valid() {
 		return ! empty( $this->menu_slug ) || $this->menu_id > 0;
 	}
 
-	// === SERIALIZATION ===
+	// Serialization.
 
 	/**
 	 * Convert to canonical array (EXACT SCHEMA).
@@ -394,6 +474,9 @@ class MenuContext implements \JsonSerializable {
 
 	/**
 	 * Backward compat alias.
+	 *
+	 * @param string $channel Channel: web | qr | kiosk | pos.
+	 * @return self
 	 */
 	public static function create_default( $channel = 'web' ) {
 		return self::create_fallback( $channel );

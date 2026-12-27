@@ -319,11 +319,11 @@ final class MenuDefinition implements \JsonSerializable {
 	 * Get a specific setting.
 	 *
 	 * @param string $key     Setting key.
-	 * @param mixed  $default Default value.
+	 * @param mixed  $default_value Default value.
 	 * @return mixed
 	 */
-	public function get_setting( $key, $default = null ) {
-		return isset( $this->settings[ $key ] ) ? $this->settings[ $key ] : $default;
+	public function get_setting( $key, $default_value = null ) {
+		return isset( $this->settings[ $key ] ) ? $this->settings[ $key ] : $default_value;
 	}
 
 	/**
@@ -461,7 +461,7 @@ final class MenuDefinition implements \JsonSerializable {
 	/**
 	 * Check if menu is visible for a given channel.
 	 *
-	 * @param string $channel Channel: web | qr | kiosk | pos
+	 * @param string $channel Channel: web | qr | kiosk | pos.
 	 * @return bool
 	 */
 	public function is_visible_for_channel( $channel ) {

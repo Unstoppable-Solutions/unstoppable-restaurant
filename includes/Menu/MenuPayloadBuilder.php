@@ -43,7 +43,7 @@ final class MenuPayloadBuilder {
 	 * This is THE entry point for all menu data.
 	 *
 	 * @param MenuDefinition $menu    Menu definition.
-	 * @param string         $channel Channel: web | qr | kiosk | pos
+	 * @param string         $channel Channel: web | qr | kiosk | pos.
 	 * @return MenuPayload
 	 */
 	public static function build( MenuDefinition $menu, $channel = 'web' ) {
@@ -120,7 +120,7 @@ final class MenuPayloadBuilder {
 
 		// Phase 7.3: Build sections if present.
 		if ( $menu->has_sections() ) {
-			$sections_data = self::build_sections( $menu, $products_data, $channel );
+			$sections_data = self::build_sections( $menu, $products_data );
 		}
 
 		// Get global settings.
@@ -150,14 +150,14 @@ final class MenuPayloadBuilder {
 					'settings' => $merged_settings,
 				),
 				'categories' => $categories_data,
-				'sections'   => $sections_data, // Phase 7.3
+				'sections'   => $sections_data, // Phase 7.3.
 				'products'   => $products_data,
 				'meta'       => array(
 					'generated_at'   => current_time( 'c' ),
 					'product_count'  => count( $products_data ),
 					'category_count' => count( $categories_data ),
-					'section_count'  => count( $sections_data ), // Phase 7.3
-					'has_sections'   => ! empty( $sections_data ), // Phase 7.3
+					'section_count'  => count( $sections_data ), // Phase 7.3.
+					'has_sections'   => ! empty( $sections_data ), // Phase 7.3.
 					'channel'        => $channel,
 					'build_time_ms'  => 0, // Filled below.
 				),
@@ -192,10 +192,9 @@ final class MenuPayloadBuilder {
 	 *
 	 * @param MenuDefinition $menu          Menu definition.
 	 * @param array          $all_products  All products from build_products().
-	 * @param string         $channel       Channel.
 	 * @return array Sections with nested product data.
 	 */
-	private static function build_sections( MenuDefinition $menu, array $all_products, $channel ) {
+	private static function build_sections( MenuDefinition $menu, array $all_products ) {
 		$sections        = array();
 		$active_sections = $menu->get_active_sections();
 
@@ -287,11 +286,19 @@ final class MenuPayloadBuilder {
 		$filters           = $menu->get_filters();
 		$hide_out_of_stock = ! empty( $filters['hide_out_of_stock'] );
 
-		$term_ids_str = implode( ',', array_map( 'intval', $category_ids ) );
+		$term_ids = array_values( array_filter( array_map( 'intval', $category_ids ) ) );
+		if ( empty( $term_ids ) ) {
+			return array();
+		}
+		$placeholders = implode( ',', array_fill( 0, count( $term_ids ), '%d' ) );
 
-		// Get all products with their categories.
+		// One query loads every product in the menu's categories (a WP_Query per category is far
+		// slower on large menus). Term IDs go through prepare(); $placeholders is a generated
+		// list of %d placeholders, one per ID.
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
 		$results = $wpdb->get_results(
-			"
+			$wpdb->prepare(
+				"
             SELECT 
                 p.ID,
                 p.post_title,
@@ -305,10 +312,13 @@ final class MenuPayloadBuilder {
             WHERE p.post_type = 'product'
             AND p.post_status = 'publish'
             AND tt.taxonomy = 'product_cat'
-            AND tt.term_id IN ({$term_ids_str})
+            AND tt.term_id IN ({$placeholders})
             ORDER BY p.menu_order ASC, p.post_title ASC
-        "
+        ",
+				$term_ids
+			)
 		);
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
 
 		if ( empty( $results ) ) {
 			return array();
@@ -381,7 +391,7 @@ final class MenuPayloadBuilder {
 				'name'         => $row->post_title,
 				'slug'         => $row->post_name,
 				'description'  => $row->post_excerpt,
-				'price'        => $price ?: '0',
+				'price'        => $price ? $price : '0',
 				'price_html'   => $price ? wc_price( $price ) : '',
 				'on_sale'      => ! empty( $sale_price ) && $sale_price !== $regular_price,
 				'in_stock'     => 'outofstock' !== $stock_status,

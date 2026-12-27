@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Unstoppable Restaurant for WooCommerce
  * Plugin URI: https://unstoppablesolutions.app/plugins/unstoppable-restaurant
- * Description: A next-generation WooCommerce restaurant and food ordering platform with premium layouts and conversational modifiers.
+ * Description: A next-generation WooCommerce restaurant and food ordering platform with menu layouts, a cart drawer and conversational modifiers.
  * Version: 2.18.22
  * Author: Unstoppable Solutions
  * Author URI: https://unstoppablesolutions.app
@@ -39,19 +39,19 @@ define( 'URST_PLUGIN_SLUG', 'unstoppable-restaurant' );
 /**
  * Autoloader for plugin classes.
  *
- * @param string $class The fully-qualified class name.
+ * @param string $class_name The fully-qualified class name.
  */
 spl_autoload_register(
-	function ( $class ) {
+	function ( $class_name ) {
 		$prefix   = 'Unstoppable\\Restaurant\\';
 		$base_dir = URST_PLUGIN_DIR . 'includes/';
 
 		$len = strlen( $prefix );
-		if ( strncmp( $prefix, $class, $len ) !== 0 ) {
-				return;
+		if ( strncmp( $prefix, $class_name, $len ) !== 0 ) {
+			return;
 		}
 
-		$relative_class = substr( $class, $len );
+		$relative_class = substr( $class_name, $len );
 		$file           = $base_dir . str_replace( '\\', '/', $relative_class ) . '.php';
 
 		if ( file_exists( $file ) ) {
@@ -382,15 +382,7 @@ final class Unstoppable_Restaurant {
 	}
 }
 
-/**
- * Get the main plugin instance.
- *
- * @since 1.0.0
- * @return Unstoppable_Restaurant
- */
-function unstoppable_restaurant() {
-	return Unstoppable_Restaurant::instance();
-}
+require_once URST_PLUGIN_DIR . 'includes/functions.php';
 
 // Initialize the plugin.
 unstoppable_restaurant();

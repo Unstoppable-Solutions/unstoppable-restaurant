@@ -19,6 +19,10 @@
 
 defined( 'ABSPATH' ) || exit;
 
+// Variables here are local to the method that includes this file (TemplateLoader::get() or the
+// admin page's render method), not globals.
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
+
 // Build CSS classes.
 $classes = array( 'ur-product-card' );
 
@@ -45,44 +49,43 @@ $data_attrs = array(
 );
 
 if ( ! empty( $context['menu_id'] ) ) {
-	$data_attrs['data-menu-id'] = esc_attr( $context['menu_id'] );
+	$data_attrs['data-menu-id'] = $context['menu_id'];
 }
 if ( ! empty( $context['menu_slug'] ) ) {
-	$data_attrs['data-menu-slug'] = esc_attr( $context['menu_slug'] );
+	$data_attrs['data-menu-slug'] = $context['menu_slug'];
 }
 if ( ! empty( $context['menu_name'] ) ) {
-	$data_attrs['data-menu-name'] = esc_attr( $context['menu_name'] );
+	$data_attrs['data-menu-name'] = $context['menu_name'];
 }
 if ( ! empty( $context['category_id'] ) ) {
-	$data_attrs['data-category-id'] = esc_attr( $context['category_id'] );
+	$data_attrs['data-category-id'] = $context['category_id'];
 }
 if ( ! empty( $context['category_name'] ) ) {
-	$data_attrs['data-category-name'] = esc_attr( $context['category_name'] );
+	$data_attrs['data-category-name'] = $context['category_name'];
 }
 // Phase 7.3 future-proofing: section_id.
 if ( ! empty( $context['section_id'] ) ) {
-	$data_attrs['data-section-id'] = esc_attr( $context['section_id'] );
+	$data_attrs['data-section-id'] = $context['section_id'];
 }
 // Station hint (can come as 'station' or 'station_hint').
 if ( ! empty( $context['station'] ) ) {
-	$data_attrs['data-station'] = esc_attr( $context['station'] );
+	$data_attrs['data-station'] = $context['station'];
 } elseif ( ! empty( $context['station_hint'] ) ) {
-	$data_attrs['data-station'] = esc_attr( $context['station_hint'] );
+	$data_attrs['data-station'] = $context['station_hint'];
 }
 if ( ! empty( $context['channel'] ) ) {
-	$data_attrs['data-channel'] = esc_attr( $context['channel'] );
+	$data_attrs['data-channel'] = $context['channel'];
 }
 
-// Build data attributes string.
-$data_attrs_str = '';
-foreach ( $data_attrs as $key => $value ) {
-	$data_attrs_str .= ' ' . $key . '="' . $value . '"';
-}
 ?>
 
 <article 
 	class="<?php echo esc_attr( implode( ' ', $classes ) ); ?>"
-	<?php echo $data_attrs_str; ?>
+	<?php
+	foreach ( $data_attrs as $urst_attr_name => $urst_attr_value ) {
+		printf( ' %s="%s"', esc_attr( $urst_attr_name ), esc_attr( $urst_attr_value ) );
+	}
+	?>
 >
 	<?php if ( $show_images ) : ?>
 		<div class="ur-product-card__image">
@@ -160,7 +163,7 @@ foreach ( $data_attrs as $key => $value ) {
 		</div>
 	</div>
 	
-	<?php // Overlay for out of stock ?>
+	<?php // Overlay for out of stock. ?>
 	<?php if ( ! $product['in_stock'] ) : ?>
 		<div class="ur-product-card__overlay">
 			<span class="ur-product-card__overlay-text"><?php esc_html_e( 'Sold Out', 'unstoppable-restaurant' ); ?></span>

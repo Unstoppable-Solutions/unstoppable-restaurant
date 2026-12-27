@@ -124,20 +124,25 @@ class MenuAdminPage {
 	 * Handle form actions.
 	 */
 	public function handle_actions() {
-		// Only on our page.
-		if ( ! isset( $_GET['page'] ) || 'urst-menus' !== $_GET['page'] ) {
+		// Routing only: each handler verifies its own nonce and capability.
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended, WordPress.Security.NonceVerification.Missing
+		$page   = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
+		$action = isset( $_GET['action'] ) ? sanitize_key( wp_unslash( $_GET['action'] ) ) : '';
+		$saving = isset( $_POST['urst_save_menu'] );
+		$has_id = isset( $_GET['menu_id'] );
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended, WordPress.Security.NonceVerification.Missing
+
+		if ( 'urst-menus' !== $page ) {
 			return;
 		}
 
 		$repository = MenuRepository::instance();
 
-		// Handle save.
-		if ( isset( $_POST['urst_save_menu'] ) ) {
+		if ( $saving ) {
 			$this->handle_save( $repository );
 		}
 
-		// Handle delete.
-		if ( isset( $_GET['action'] ) && 'delete' === $_GET['action'] && isset( $_GET['menu_id'] ) ) {
+		if ( 'delete' === $action && $has_id ) {
 			$this->handle_delete( $repository );
 		}
 	}
@@ -149,7 +154,7 @@ class MenuAdminPage {
 	 */
 	private function handle_save( MenuRepository $repository ) {
 		// Verify nonce.
-		if ( ! isset( $_POST['urst_menu_nonce'] ) || ! wp_verify_nonce( $_POST['urst_menu_nonce'], 'urst_save_menu' ) ) {
+		if ( ! isset( $_POST['urst_menu_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['urst_menu_nonce'] ) ), 'urst_save_menu' ) ) {
 			wp_die( esc_html__( 'Security check failed.', 'unstoppable-restaurant' ) );
 		}
 
@@ -158,23 +163,25 @@ class MenuAdminPage {
 			wp_die( esc_html__( 'Permission denied.', 'unstoppable-restaurant' ) );
 		}
 
-		// Sanitize input.
-		$menu_id = isset( $_POST['menu_id'] ) ? absint( $_POST['menu_id'] ) : 0;
-		$name    = isset( $_POST['menu_name'] ) ? sanitize_text_field( $_POST['menu_name'] ) : '';
-		$slug    = isset( $_POST['menu_slug'] ) ? sanitize_title( $_POST['menu_slug'] ) : '';
+		// Each field is sanitized where it is read below and in the sanitize_* helpers.
+		$input = wp_unslash( $_POST );
+
+		$menu_id = isset( $input['menu_id'] ) ? absint( $input['menu_id'] ) : 0;
+		$name    = isset( $input['menu_name'] ) ? sanitize_text_field( $input['menu_name'] ) : '';
+		$slug    = isset( $input['menu_slug'] ) ? sanitize_title( $input['menu_slug'] ) : '';
 		// Empty = use the site default from Appearance; anything else must be a registered layout.
-		$layout = isset( $_POST['menu_layout'] ) ? sanitize_key( wp_unslash( $_POST['menu_layout'] ) ) : '';
+		$layout = isset( $input['menu_layout'] ) ? sanitize_key( $input['menu_layout'] ) : '';
 		if ( '' !== $layout && ! LayoutRegistry::instance()->exists( $layout ) ) {
 			$layout = '';
 		}
-		$category_ids = isset( $_POST['menu_categories'] ) ? array_map( 'absint', (array) $_POST['menu_categories'] ) : array();
+		$category_ids = isset( $input['menu_categories'] ) ? array_map( 'absint', (array) $input['menu_categories'] ) : array();
 
 		// Phase 7.3: Process sections data.
-		$sections = $this->sanitize_sections_input();
+		$sections = $this->sanitize_sections_input( $input );
 
 		// Phase 7.5: Process rules data.
-		$rules    = $this->sanitize_rules_input();
-		$priority = isset( $_POST['menu_priority'] ) ? absint( $_POST['menu_priority'] ) : 10;
+		$rules    = $this->sanitize_rules_input( $input );
+		$priority = isset( $input['menu_priority'] ) ? absint( $input['menu_priority'] ) : 10;
 		if ( $priority < 1 ) {
 			$priority = 10;
 		}
@@ -196,9 +203,9 @@ class MenuAdminPage {
 			'status'       => 'publish',
 			'settings'     => array(
 				'layout'   => $layout,
-				'sections' => $sections, // Phase 7.3
-				'rules'    => $rules,    // Phase 7.5
-				'priority' => $priority, // Phase 7.5
+				'sections' => $sections, // Phase 7.3.
+				'rules'    => $rules,    // Phase 7.5.
+				'priority' => $priority, // Phase 7.5.
 			),
 		);
 
@@ -235,11 +242,12 @@ class MenuAdminPage {
 	/**
 	 * Phase 7.5: Sanitize rules input from POST data.
 	 *
+	 * @param array $input Unslashed form data (nonce already verified).
 	 * @return array Sanitized rules array.
 	 */
-	private function sanitize_rules_input() {
+	private function sanitize_rules_input( array $input ) {
 		$rules = array(
-			'enabled'    => isset( $_POST['menu_rules_enabled'] ) && '1' === $_POST['menu_rules_enabled'],
+			'enabled'    => isset( $input['menu_rules_enabled'] ) && '1' === $input['menu_rules_enabled'],
 			'days'       => array(),
 			'time_start' => '',
 			'time_end'   => '',
@@ -248,14 +256,14 @@ class MenuAdminPage {
 		);
 
 		// Days of week (0-6).
-		if ( isset( $_POST['menu_rules_days'] ) && is_array( $_POST['menu_rules_days'] ) ) {
+		if ( isset( $input['menu_rules_days'] ) && is_array( $input['menu_rules_days'] ) ) {
 			$rules['days'] = array_filter(
 				array_map(
 					function ( $day ) {
 						$day = absint( $day );
 						return ( $day >= 0 && $day <= 6 ) ? $day : null;
 					},
-					$_POST['menu_rules_days']
+					$input['menu_rules_days']
 				),
 				function ( $v ) {
 					return null !== $v;
@@ -265,19 +273,19 @@ class MenuAdminPage {
 		}
 
 		// Time window (HH:MM format).
-		if ( isset( $_POST['menu_rules_time_start'] ) && preg_match( '/^\d{2}:\d{2}$/', $_POST['menu_rules_time_start'] ) ) {
-			$rules['time_start'] = sanitize_text_field( $_POST['menu_rules_time_start'] );
+		if ( isset( $input['menu_rules_time_start'] ) && preg_match( '/^\d{2}:\d{2}$/', $input['menu_rules_time_start'] ) ) {
+			$rules['time_start'] = sanitize_text_field( $input['menu_rules_time_start'] );
 		}
-		if ( isset( $_POST['menu_rules_time_end'] ) && preg_match( '/^\d{2}:\d{2}$/', $_POST['menu_rules_time_end'] ) ) {
-			$rules['time_end'] = sanitize_text_field( $_POST['menu_rules_time_end'] );
+		if ( isset( $input['menu_rules_time_end'] ) && preg_match( '/^\d{2}:\d{2}$/', $input['menu_rules_time_end'] ) ) {
+			$rules['time_end'] = sanitize_text_field( $input['menu_rules_time_end'] );
 		}
 
 		// Date range (YYYY-MM-DD format).
-		if ( isset( $_POST['menu_rules_date_start'] ) && preg_match( '/^\d{4}-\d{2}-\d{2}$/', $_POST['menu_rules_date_start'] ) ) {
-			$rules['date_start'] = sanitize_text_field( $_POST['menu_rules_date_start'] );
+		if ( isset( $input['menu_rules_date_start'] ) && preg_match( '/^\d{4}-\d{2}-\d{2}$/', $input['menu_rules_date_start'] ) ) {
+			$rules['date_start'] = sanitize_text_field( $input['menu_rules_date_start'] );
 		}
-		if ( isset( $_POST['menu_rules_date_end'] ) && preg_match( '/^\d{4}-\d{2}-\d{2}$/', $_POST['menu_rules_date_end'] ) ) {
-			$rules['date_end'] = sanitize_text_field( $_POST['menu_rules_date_end'] );
+		if ( isset( $input['menu_rules_date_end'] ) && preg_match( '/^\d{4}-\d{2}-\d{2}$/', $input['menu_rules_date_end'] ) ) {
+			$rules['date_end'] = sanitize_text_field( $input['menu_rules_date_end'] );
 		}
 
 		return $rules;
@@ -286,17 +294,21 @@ class MenuAdminPage {
 	/**
 	 * Phase 7.3: Sanitize sections input from POST data.
 	 *
+	 * @param array $input Unslashed form data (nonce already verified).
 	 * @return array Sanitized sections array.
 	 */
-	private function sanitize_sections_input() {
-		if ( ! isset( $_POST['menu_sections'] ) || ! is_array( $_POST['menu_sections'] ) ) {
+	private function sanitize_sections_input( array $input ) {
+		if ( ! isset( $input['menu_sections'] ) || ! is_array( $input['menu_sections'] ) ) {
 			return array();
 		}
 
 		$sections = array();
 		$order    = 1;
 
-		foreach ( $_POST['menu_sections'] as $section_data ) {
+		foreach ( $input['menu_sections'] as $section_data ) {
+			if ( ! is_array( $section_data ) ) {
+				continue;
+			}
 			// Skip empty sections.
 			$label = isset( $section_data['label'] ) ? sanitize_text_field( $section_data['label'] ) : '';
 			if ( empty( $label ) ) {
@@ -333,6 +345,7 @@ class MenuAdminPage {
 	 * @param MenuRepository $repository Repository instance.
 	 */
 	private function handle_delete( MenuRepository $repository ) {
+		// The ID is part of the nonce action, so it is read first and checked with it below.
 		$menu_id = isset( $_GET['menu_id'] ) ? absint( $_GET['menu_id'] ) : 0;
 
 		if ( $menu_id <= 0 ) {
@@ -340,7 +353,7 @@ class MenuAdminPage {
 		}
 
 		// Verify nonce.
-		if ( ! isset( $_GET['_wpnonce'] ) || ! wp_verify_nonce( $_GET['_wpnonce'], 'urst_delete_menu_' . $menu_id ) ) {
+		if ( ! isset( $_GET['_wpnonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ), 'urst_delete_menu_' . $menu_id ) ) {
 			wp_die( esc_html__( 'Security check failed.', 'unstoppable-restaurant' ) );
 		}
 
@@ -367,8 +380,13 @@ class MenuAdminPage {
 	 * Render the admin page.
 	 */
 	public function render_page() {
-		$action  = isset( $_GET['action'] ) ? sanitize_key( $_GET['action'] ) : 'list';
+		// Display only: these choose which screen and notice to show; nothing is changed.
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended
+		$action  = isset( $_GET['action'] ) ? sanitize_key( wp_unslash( $_GET['action'] ) ) : 'list';
 		$menu_id = isset( $_GET['menu_id'] ) ? absint( $_GET['menu_id'] ) : 0;
+		$saved   = isset( $_GET['saved'] );
+		$deleted = isset( $_GET['deleted'] );
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 
 		?>
 		<div class="wrap urst-menus-wrap">
@@ -376,10 +394,10 @@ class MenuAdminPage {
 			// Show notices.
 			settings_errors( 'urst_menus' );
 
-			if ( isset( $_GET['saved'] ) ) {
+			if ( $saved ) {
 				echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Menu saved successfully.', 'unstoppable-restaurant' ) . '</p></div>';
 			}
-			if ( isset( $_GET['deleted'] ) ) {
+			if ( $deleted ) {
 				echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Menu deleted.', 'unstoppable-restaurant' ) . '</p></div>';
 			}
 
@@ -664,7 +682,7 @@ class MenuAdminPage {
 					</td>
 				</tr>
 
-				<?php // Phase 7.3: Sections UI ?>
+				<?php // Phase 7.3: Sections UI. ?>
 				<tr>
 					<th scope="row">
 						<label><?php esc_html_e( 'Menu Sections', 'unstoppable-restaurant' ); ?></label>
@@ -694,7 +712,7 @@ class MenuAdminPage {
 							</button>
 						</p>
 
-						<?php // Hidden template for new sections ?>
+						<?php // Hidden template for new sections. ?>
 						<template id="urst-section-template">
 							<?php $this->render_section_row( '{{INDEX}}', array(), $all_products ); ?>
 						</template>
@@ -702,7 +720,7 @@ class MenuAdminPage {
 				</tr>
 			</table>
 
-			<?php // Phase 7.5: Rules Admin UI ?>
+			<?php // Phase 7.5: Rules Admin UI. ?>
 			<h2 class="urst-section-title">
 				<span class="dashicons dashicons-clock"></span>
 				<?php esc_html_e( 'Scheduling Rules', 'unstoppable-restaurant' ); ?>
@@ -767,8 +785,8 @@ class MenuAdminPage {
 					<td>
 						<div class="urst-days-picker">
 							<?php foreach ( $day_names as $day_num => $day_name ) : ?>
-								<label class="urst-day-option <?php echo in_array( $day_num, $days, false ) ? 'selected' : ''; ?>">
-									<input type="checkbox" name="menu_rules_days[]" value="<?php echo esc_attr( $day_num ); ?>" <?php checked( in_array( $day_num, $days, false ) ); ?>>
+								<label class="urst-day-option <?php echo in_array( (int) $day_num, array_map( 'intval', $days ), true ) ? 'selected' : ''; ?>">
+									<input type="checkbox" name="menu_rules_days[]" value="<?php echo esc_attr( $day_num ); ?>" <?php checked( in_array( (int) $day_num, array_map( 'intval', $days ), true ) ); ?>>
 									<span class="urst-day-abbr"><?php echo esc_html( mb_substr( $day_name, 0, 3 ) ); ?></span>
 								</label>
 							<?php endforeach; ?>
@@ -791,7 +809,7 @@ class MenuAdminPage {
 						</div>
 						<p class="description"><?php esc_html_e( 'Active only during this time range. Leave empty for all day. Example: 11:00 to 15:00 for lunch menu.', 'unstoppable-restaurant' ); ?></p>
 						
-						<?php // Quick presets ?>
+						<?php // Quick presets. ?>
 						<div class="urst-time-presets">
 							<span class="urst-presets-label"><?php esc_html_e( 'Presets:', 'unstoppable-restaurant' ); ?></span>
 							<button type="button" class="button-link urst-time-preset" data-start="06:00" data-end="11:00"><?php esc_html_e( 'Breakfast', 'unstoppable-restaurant' ); ?></button>
@@ -925,7 +943,8 @@ class MenuAdminPage {
 
 		// Filter by categories if specified.
 		if ( ! empty( $category_ids ) ) {
-			$args['tax_query'] = array(
+			// Admin-only product picker; the category filter is the point of the query.
+			$args['tax_query'] = array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
 				array(
 					'taxonomy' => 'product_cat',
 					'field'    => 'term_id',

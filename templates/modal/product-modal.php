@@ -17,7 +17,7 @@ defined( 'ABSPATH' ) || exit;
 ?>
 
 <div class="ur-modal__panel">
-	<?php // Close button ?>
+	<?php // Close button. ?>
 	<button 
 		type="button" 
 		class="ur-modal__close"
@@ -29,7 +29,7 @@ defined( 'ABSPATH' ) || exit;
 		</svg>
 	</button>
 
-	<?php // Product Image ?>
+	<?php // Product Image. ?>
 	<?php if ( ! empty( $product['image_url'] ) ) : ?>
 		<div class="ur-modal__image">
 			<img 
@@ -45,9 +45,9 @@ defined( 'ABSPATH' ) || exit;
 		</div>
 	<?php endif; ?>
 
-	<?php // Scrollable Body ?>
+	<?php // Scrollable Body. ?>
 	<div class="ur-modal__body">
-		<?php // Header: Name & Price ?>
+		<?php // Header: Name & Price. ?>
 		<header class="ur-modal__header">
 			<h2 class="ur-modal__title" id="ur-modal-title">
 				<?php echo esc_html( $product['name'] ); ?>
@@ -57,7 +57,7 @@ defined( 'ABSPATH' ) || exit;
 			</div>
 		</header>
 
-		<?php // Short Description ?>
+		<?php // Short Description. ?>
 		<?php if ( ! empty( $product['short_description'] ) ) : ?>
 			<div class="ur-modal__description">
 				<?php echo wp_kses_post( $product['short_description'] ); ?>
@@ -123,7 +123,7 @@ defined( 'ABSPATH' ) || exit;
 			?>
 		</div>
 
-		<?php // Quantity Selector (shown when no modifiers) ?>
+		<?php // Quantity Selector (shown when no modifiers). ?>
 		<div class="ur-modal__quantity" data-ur-quantity-region>
 			<label class="ur-modal__quantity-label">
 				<?php esc_html_e( 'Quantity', 'unstoppable-restaurant' ); ?>
@@ -170,7 +170,7 @@ defined( 'ABSPATH' ) || exit;
 		?>
 	</div>
 
-	<?php // Sticky Footer ?>
+	<?php // Sticky Footer. ?>
 	<footer class="ur-modal__footer">
 		<?php if ( $product['in_stock'] ) : ?>
 			<button 

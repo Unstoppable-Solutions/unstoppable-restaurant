@@ -16,15 +16,19 @@
 
 defined( 'ABSPATH' ) || exit;
 
+// Variables here are local to the method that includes this file (TemplateLoader::get() or the
+// admin page's render method), not globals.
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
+
 $template_loader = \Unstoppable\Restaurant\Core\TemplateLoader::instance();
 $cart_count      = WC()->cart ? WC()->cart->get_cart_contents_count() : 0;
 $cart_total      = WC()->cart ? WC()->cart->get_cart_subtotal() : wc_price( 0 );
 ?>
 
-<?php // Overlay ?>
+<?php // Overlay. ?>
 <div class="ur-overlay" data-ur-close-drawer aria-hidden="true"></div>
 
-<?php // Drawer ?>
+<?php // Drawer. ?>
 <aside 
 	class="ur-drawer ur-drawer--<?php echo esc_attr( $position ); ?>"
 	id="ur-cart-drawer"
@@ -34,7 +38,7 @@ $cart_total      = WC()->cart ? WC()->cart->get_cart_subtotal() : wc_price( 0 );
 	aria-hidden="true"
 >
 	<div class="ur-drawer__inner">
-		<?php // Header ?>
+		<?php // Header. ?>
 		<header class="ur-drawer__header">
 			<h2 class="ur-drawer__title" id="ur-drawer-title">
 				<?php esc_html_e( 'Your Order', 'unstoppable-restaurant' ); ?>
@@ -52,7 +56,7 @@ $cart_total      = WC()->cart ? WC()->cart->get_cart_subtotal() : wc_price( 0 );
 			</button>
 		</header>
 
-		<?php // Cart Contents ?>
+		<?php // Cart Contents. ?>
 		<div class="ur-drawer__body">
 			<div class="ur-cart-contents" data-ur-cart-contents>
 				<?php
@@ -66,7 +70,7 @@ $cart_total      = WC()->cart ? WC()->cart->get_cart_subtotal() : wc_price( 0 );
 			</div>
 		</div>
 
-		<?php // Footer ?>
+		<?php // Footer. ?>
 		<footer class="ur-drawer__footer">
 			<div class="ur-drawer__totals">
 				<span class="ur-drawer__totals-label"><?php esc_html_e( 'Subtotal', 'unstoppable-restaurant' ); ?></span>

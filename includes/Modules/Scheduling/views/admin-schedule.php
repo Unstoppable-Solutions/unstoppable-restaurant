@@ -12,6 +12,10 @@
 
 defined( 'ABSPATH' ) || exit;
 
+// Variables here are local to the method that includes this file (TemplateLoader::get() or the
+// admin page's render method), not globals.
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
+
 use Unstoppable\Restaurant\Modules\Scheduling\ScheduleManager;
 ?>
 
@@ -23,7 +27,7 @@ use Unstoppable\Restaurant\Modules\Scheduling\ScheduleManager;
 	<form method="post" action="options.php" id="urst-schedule-form">
 		<?php settings_fields( 'urst_schedule' ); ?>
 
-		<?php // Service Types ?>
+		<?php // Service Types. ?>
 		<div class="urst-settings-section">
 			<h2><?php esc_html_e( 'Service Types', 'unstoppable-restaurant' ); ?></h2>
 			<p class="description"><?php esc_html_e( 'Select which ordering methods your restaurant offers.', 'unstoppable-restaurant' ); ?></p>
@@ -49,7 +53,7 @@ use Unstoppable\Restaurant\Modules\Scheduling\ScheduleManager;
 			</table>
 		</div>
 
-		<?php // Operating Hours ?>
+		<?php // Operating Hours. ?>
 		<div class="urst-settings-section">
 			<h2><?php esc_html_e( 'Operating Hours', 'unstoppable-restaurant' ); ?></h2>
 			<p class="description"><?php esc_html_e( 'Set when orders can be placed. Leave a day empty to mark it as closed.', 'unstoppable-restaurant' ); ?></p>
@@ -128,7 +132,7 @@ use Unstoppable\Restaurant\Modules\Scheduling\ScheduleManager;
 			</div>
 		</div>
 
-		<?php // Closures ?>
+		<?php // Closures. ?>
 		<div class="urst-settings-section">
 			<h2><?php esc_html_e( 'Closures & Holidays', 'unstoppable-restaurant' ); ?></h2>
 			<p class="description"><?php esc_html_e( 'Add dates when your restaurant will be closed. Orders will be blocked on these days.', 'unstoppable-restaurant' ); ?></p>

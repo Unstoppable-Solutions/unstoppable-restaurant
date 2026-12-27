@@ -160,13 +160,19 @@ class ProductQuery {
 			return array();
 		}
 
-		// Get term IDs for SQL filter.
-		$term_ids     = wp_list_pluck( $terms, 'term_id' );
-		$term_ids_str = implode( ',', array_map( 'intval', $term_ids ) );
+		$term_ids = array_values( array_filter( array_map( 'intval', wp_list_pluck( $terms, 'term_id' ) ) ) );
+		if ( empty( $term_ids ) ) {
+			return array();
+		}
+		$placeholders = implode( ',', array_fill( 0, count( $term_ids ), '%d' ) );
 
-		// Get ALL published products with their categories in ONE query.
+		// One query loads every product in the menu's categories (a WP_Query per category is far
+		// slower on large menus). Term IDs go through prepare(); $placeholders is a generated
+		// list of %d placeholders, one per ID.
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
 		$results = $wpdb->get_results(
-			"
+			$wpdb->prepare(
+				"
             SELECT 
                 p.ID,
                 p.post_title,
@@ -181,10 +187,13 @@ class ProductQuery {
             WHERE p.post_type = 'product'
             AND p.post_status = 'publish'
             AND tt.taxonomy = 'product_cat'
-            AND tt.term_id IN ({$term_ids_str})
+            AND tt.term_id IN ({$placeholders})
             ORDER BY p.menu_order ASC, p.post_title ASC
-        "
+        ",
+				$term_ids
+			)
 		);
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
 
 		if ( empty( $results ) ) {
 			return array();
@@ -241,7 +250,7 @@ class ProductQuery {
 				'price'       => $price,
 				'price_html'  => $price ? wc_price( $price ) : '',
 				'on_sale'     => false,
-				'in_stock'    => $stock !== 'outofstock',
+				'in_stock'    => 'outofstock' !== $stock,
 				'stock_qty'   => null,
 				'is_variable' => false,
 				'min_price'   => '',

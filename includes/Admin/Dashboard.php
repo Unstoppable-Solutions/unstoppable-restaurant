@@ -499,7 +499,7 @@ class Dashboard {
 				<p class="urst-card-stat">
 					<?php
 					/* translators: %d: number of menus */
-					printf( /* translators: %d: number of menus */ esc_html( _n( '%d menu', '%d menus', $status['menu_count'], 'unstoppable-restaurant' ) ), $status['menu_count'] );
+					printf( esc_html( _n( '%d menu', '%d menus', $status['menu_count'], 'unstoppable-restaurant' ) ), absint( $status['menu_count'] ) );
 					?>
 				</p>
 				<p class="urst-card-desc"><?php esc_html_e( 'Create and manage your restaurant menus, categories, and sections.', 'unstoppable-restaurant' ); ?></p>
@@ -545,8 +545,8 @@ class Dashboard {
 				<h3><?php esc_html_e( 'Ordering Experience', 'unstoppable-restaurant' ); ?></h3>
 				<p class="urst-card-stat">
 					<?php
-					/* translators: %d: number of modifiers */
-					printf( /* translators: %d: number of modifier groups */ esc_html( _n( '%d modifier group', '%d modifier groups', $status['modifier_count'], 'unstoppable-restaurant' ) ), $status['modifier_count'] );
+					/* translators: %d: number of modifier groups */
+					printf( esc_html( _n( '%d modifier group', '%d modifier groups', $status['modifier_count'], 'unstoppable-restaurant' ) ), absint( $status['modifier_count'] ) );
 					?>
 				</p>
 				<p class="urst-card-desc"><?php esc_html_e( 'Configure product modifiers, cart drawer, and product modals.', 'unstoppable-restaurant' ); ?></p>
@@ -568,7 +568,7 @@ class Dashboard {
 				<p class="urst-card-stat">
 					<?php
 					/* translators: %d: number of labels */
-					printf( esc_html( _n( '%d product label', '%d product labels', $status['label_count'], 'unstoppable-restaurant' ) ), $status['label_count'] );
+					printf( esc_html( _n( '%d product label', '%d product labels', $status['label_count'], 'unstoppable-restaurant' ) ), absint( $status['label_count'] ) );
 					?>
 				</p>
 				<p class="urst-card-desc"><?php esc_html_e( 'Customize layouts, colors, product labels, and display settings.', 'unstoppable-restaurant' ); ?></p>
@@ -693,6 +693,8 @@ class Dashboard {
 	private function find_menu_page() {
 		global $wpdb;
 
+		// Admin screen only. WordPress has no API for finding a shortcode in post content.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$page_id = $wpdb->get_var(
 			"SELECT ID FROM {$wpdb->posts} 
             WHERE post_type = 'page' 

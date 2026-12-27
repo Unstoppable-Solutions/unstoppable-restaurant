@@ -29,6 +29,10 @@
 
 defined( 'ABSPATH' ) || exit;
 
+// Variables here are local to the method that includes this file (TemplateLoader::get() or the
+// admin page's render method), not globals.
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
+
 $template_loader = \Unstoppable\Restaurant\Core\TemplateLoader::instance();
 
 // Phase 7.3.1: Graceful fallback if $categories is empty or invalid.
@@ -40,7 +44,7 @@ if ( empty( $categories ) || ! is_array( $categories ) ) {
 
 <div class="ur-wrap ur-menu ur-layout-tabs" data-layout="tabs">
 	
-	<?php // Sticky Category Tabs ?>
+	<?php // Sticky Category Tabs. ?>
 	<nav class="ur-tabs" role="tablist" aria-label="<?php esc_attr_e( 'Menu categories', 'unstoppable-restaurant' ); ?>">
 		<div class="ur-tabs__fade-left" aria-hidden="true"></div>
 		<div class="ur-tabs__scroll">
@@ -65,7 +69,7 @@ if ( empty( $categories ) || ! is_array( $categories ) ) {
 		<div class="ur-tabs__fade-right" aria-hidden="true"></div>
 	</nav>
 
-	<?php // Main Content ?>
+	<?php // Main Content. ?>
 	<main class="ur-main">
 		<?php foreach ( $categories as $index => $category ) : ?>
 			<section 

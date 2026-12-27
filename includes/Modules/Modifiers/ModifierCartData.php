@@ -108,7 +108,7 @@ class ModifierCartData {
 						'id'            => $option->id,
 						'label'         => $option->label,
 						'price'         => $option->price,
-						'kitchen_label' => $option->kitchen_label ?: $option->label,
+						'kitchen_label' => $option->kitchen_label ? $option->kitchen_label : $option->label,
 						'qty'           => 1, // Reserved for future quantity-based modifiers.
 					);
 				}
@@ -143,7 +143,7 @@ class ModifierCartData {
 			$instance->modifier_total       = isset( $data['modifier_total'] ) ? floatval( $data['modifier_total'] ) : 0.0;
 			$instance->created_at           = isset( $data['created_at'] ) ? absint( $data['created_at'] ) : 0;
 		} else {
-			// Legacy format: { group_id: [option_ids], ... }
+			// Legacy format: { group_id: [option_ids], ... }.
 			$instance = self::from_legacy( $data );
 		}
 
@@ -371,7 +371,7 @@ class ModifierCartData {
 					if ( $flow_option ) {
 						$this->groups[ $key ]['options'][ $opt_key ]['label']         = $flow_option['label'];
 						$this->groups[ $key ]['options'][ $opt_key ]['price']         = $flow_option['price'];
-						$this->groups[ $key ]['options'][ $opt_key ]['kitchen_label'] = $flow_option['kitchen_label'] ?: $flow_option['label'];
+						$this->groups[ $key ]['options'][ $opt_key ]['kitchen_label'] = $flow_option['kitchen_label'] ? $flow_option['kitchen_label'] : $flow_option['label'];
 					}
 				}
 			}

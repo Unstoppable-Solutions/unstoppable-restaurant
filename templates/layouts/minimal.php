@@ -23,6 +23,10 @@
 
 defined( 'ABSPATH' ) || exit;
 
+// Variables here are local to the method that includes this file (TemplateLoader::get() or the
+// admin page's render method), not globals.
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
+
 // Phase 7.3.1: Graceful fallback if $categories is empty or invalid.
 if ( empty( $categories ) || ! is_array( $categories ) ) {
 	echo '<div class="urm-wrap urm-empty"><p>' . esc_html__( 'No menu items available.', 'unstoppable-restaurant' ) . '</p></div>';

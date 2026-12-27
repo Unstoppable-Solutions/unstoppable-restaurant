@@ -15,6 +15,10 @@
 
 defined( 'ABSPATH' ) || exit;
 
+// Variables here are local to the method that includes this file (TemplateLoader::get() or the
+// admin page's render method), not globals.
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
+
 if ( empty( $flow['groups'] ) ) {
 	return;
 }
@@ -40,7 +44,7 @@ $flow_json = wp_json_encode(
 	data-total-steps="<?php echo esc_attr( $total_steps ); ?>"
 	data-flow-definition="<?php echo esc_attr( $flow_json ); ?>"
 >
-	<?php // Progress Indicator ?>
+	<?php // Progress Indicator. ?>
 	<?php if ( $total_steps > 1 ) : ?>
 		<div class="ur-modifier-flow__progress">
 			<div class="ur-modifier-flow__progress-bar">
@@ -55,14 +59,14 @@ $flow_json = wp_json_encode(
 					/* translators: 1: current step, 2: total steps */
 					esc_html__( 'Step %1$d of %2$d', 'unstoppable-restaurant' ),
 					1,
-					$total_steps
+					absint( $total_steps )
 				);
 				?>
 			</span>
 		</div>
 	<?php endif; ?>
 
-	<?php // Step Container ?>
+	<?php // Step Container. ?>
 	<div class="ur-modifier-flow__steps" data-ur-steps-container>
 		<?php foreach ( $flow['groups'] as $index => $group ) : ?>
 			<div 
@@ -75,7 +79,7 @@ $flow_json = wp_json_encode(
 				data-max-select="<?php echo esc_attr( $group['max_select'] ?? 0 ); ?>"
 				<?php echo 0 !== $index ? 'hidden' : ''; ?>
 			>
-				<?php // Group Label ?>
+				<?php // Group Label. ?>
 				<h3 class="ur-modifier-step__title">
 					<?php echo esc_html( $group['label'] ); ?>
 					<?php if ( ! empty( $group['required'] ) ) : ?>
@@ -85,31 +89,31 @@ $flow_json = wp_json_encode(
 					<?php endif; ?>
 				</h3>
 
-				<?php // Selection Hint ?>
+				<?php // Selection Hint. ?>
 				<?php if ( 'multiple' === ( $group['type'] ?? 'single' ) ) : ?>
 					<p class="ur-modifier-step__hint">
 						<?php
-						$min = $group['min_select'] ?? 0;
-						$max = $group['max_select'] ?? 0;
+						$min = absint( $group['min_select'] ?? 0 );
+						$max = absint( $group['max_select'] ?? 0 );
 
 						if ( $min > 0 && $max > 0 ) {
 							printf(
 								/* translators: 1: min, 2: max */
 								esc_html__( 'Select %1$d to %2$d options', 'unstoppable-restaurant' ),
-								$min,
-								$max
+								absint( $min ),
+								absint( $max )
 							);
 						} elseif ( $min > 0 ) {
 							printf(
 								/* translators: %d: minimum selections */
 								esc_html__( 'Select at least %d', 'unstoppable-restaurant' ),
-								$min
+								absint( $min )
 							);
 						} elseif ( $max > 0 ) {
 							printf(
 								/* translators: %d: maximum selections */
 								esc_html__( 'Select up to %d', 'unstoppable-restaurant' ),
-								$max
+								absint( $max )
 							);
 						} else {
 							esc_html_e( 'Select any that apply', 'unstoppable-restaurant' );
@@ -118,7 +122,7 @@ $flow_json = wp_json_encode(
 					</p>
 				<?php endif; ?>
 
-				<?php // Options ?>
+				<?php // Options. ?>
 				<div class="ur-modifier-options">
 					<?php foreach ( $group['options'] ?? array() as $option ) : ?>
 						<?php
@@ -162,13 +166,13 @@ $flow_json = wp_json_encode(
 					<?php endforeach; ?>
 				</div>
 
-				<?php // Error Message ?>
+				<?php // Error Message. ?>
 				<div class="ur-modifier-step__error" data-ur-step-error hidden></div>
 			</div>
 		<?php endforeach; ?>
 	</div>
 
-	<?php // Navigation ?>
+	<?php // Navigation. ?>
 	<div class="ur-modifier-flow__nav" data-ur-flow-nav>
 		<button 
 			type="button" 
@@ -194,7 +198,7 @@ $flow_json = wp_json_encode(
 		</button>
 	</div>
 
-	<?php // Running Total Preview ?>
+	<?php // Running Total Preview. ?>
 	<div class="ur-modifier-flow__summary" data-ur-flow-summary>
 		<div class="ur-modifier-flow__summary-label">
 			<?php esc_html_e( 'Your selections', 'unstoppable-restaurant' ); ?>
@@ -204,7 +208,7 @@ $flow_json = wp_json_encode(
 		</div>
 	</div>
 
-	<?php // Hidden inputs to store state ?>
+	<?php // Hidden inputs to store state. ?>
 	<input type="hidden" name="ur_flow_id" value="<?php echo esc_attr( $flow['id'] ); ?>" />
 	<input type="hidden" name="ur_flow_state" value="" data-ur-flow-state />
 </div>

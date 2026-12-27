@@ -8,6 +8,10 @@
  */
 
 defined( 'ABSPATH' ) || exit;
+
+// Variables here are local to the method that includes this file (TemplateLoader::get() or the
+// admin page's render method), not globals.
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
 ?>
 
 <div class="wrap">

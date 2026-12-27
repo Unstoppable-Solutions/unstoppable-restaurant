@@ -131,10 +131,10 @@ class Settings {
 	 * Get a specific setting.
 	 *
 	 * @param string $key     Setting key.
-	 * @param mixed  $default Default value.
+	 * @param mixed  $default_value Default value.
 	 * @return mixed
 	 */
-	public function get( $key, $default = null ) {
+	public function get( $key, $default_value = null ) {
 		$settings = get_option( $this->option_name, array() );
 		$defaults = $this->get_defaults();
 
@@ -146,7 +146,7 @@ class Settings {
 			return $defaults[ $key ];
 		}
 
-		return $default;
+		return $default_value;
 	}
 
 	/**

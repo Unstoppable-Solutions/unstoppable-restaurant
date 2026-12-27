@@ -75,7 +75,7 @@ class MenuRenderer {
 	 * NO HTML here - just data structures.
 	 *
 	 * @param MenuDefinition $menu    Menu definition.
-	 * @param string         $channel Channel: web | qr | kiosk | pos
+	 * @param string         $channel Channel: web | qr | kiosk | pos.
 	 * @return MenuPayload
 	 */
 	public function build_payload( MenuDefinition $menu, $channel = 'web' ) {
@@ -139,11 +139,19 @@ class MenuRenderer {
 			$term_lookup[ $term->term_id ] = $term;
 		}
 
-		$term_ids_str = implode( ',', array_map( 'intval', $category_ids ) );
+		$term_ids = array_values( array_filter( array_map( 'intval', $category_ids ) ) );
+		if ( empty( $term_ids ) ) {
+			return $payload;
+		}
+		$placeholders = implode( ',', array_fill( 0, count( $term_ids ), '%d' ) );
 
-		// Get all products with their categories.
+		// One query loads every product in the menu's categories (a WP_Query per category is far
+		// slower on large menus). Term IDs go through prepare(); $placeholders is a generated
+		// list of %d placeholders, one per ID.
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
 		$results = $wpdb->get_results(
-			"
+			$wpdb->prepare(
+				"
             SELECT 
                 p.ID,
                 p.post_title,
@@ -157,10 +165,13 @@ class MenuRenderer {
             WHERE p.post_type = 'product'
             AND p.post_status = 'publish'
             AND tt.taxonomy = 'product_cat'
-            AND tt.term_id IN ({$term_ids_str})
+            AND tt.term_id IN ({$placeholders})
             ORDER BY p.menu_order ASC, p.post_title ASC
-        "
+        ",
+				$term_ids
+			)
 		);
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
 
 		if ( empty( $results ) ) {
 			return $payload;

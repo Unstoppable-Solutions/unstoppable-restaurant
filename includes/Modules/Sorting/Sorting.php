@@ -157,7 +157,8 @@ class Sorting implements ModuleInterface {
 			'posts_per_page' => -1,
 			'orderby'        => 'menu_order',
 			'order'          => 'ASC',
-			'tax_query'      => array(
+			// Admin Menu Order screen only; listing one category's products is the point.
+			'tax_query'      => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
 				array(
 					'taxonomy' => 'product_cat',
 					'field'    => 'term_id',

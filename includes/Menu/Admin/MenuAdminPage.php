@@ -77,18 +77,47 @@ class MenuAdminPage {
      * @param string $hook Current admin page hook.
      */
     public function enqueue_assets( $hook ) {
-        if ( 'restaurant_page_urst-menus' !== $hook ) {
+        unset( $hook );
+        // Matched by page slug: the hook name changes with the menu title's translation.
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Reading the current admin page slug only.
+        $page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
+        if ( 'urst-menus' !== $page ) {
             return;
         }
 
-        // jQuery UI Sortable for category ordering.
-        wp_enqueue_script( 'jquery-ui-sortable' );
+        wp_enqueue_style(
+            'urst-admin-menus',
+            URST_PLUGIN_URL . 'assets/css/admin-menus.css',
+            array(),
+            URST_VERSION
+        );
 
-        // Inline styles.
-        wp_add_inline_style( 'wp-admin', $this->get_inline_styles() );
+        wp_enqueue_script(
+            'urst-admin-menus',
+            URST_PLUGIN_URL . 'assets/js/admin-menus.js',
+            array( 'jquery', 'jquery-ui-sortable' ),
+            URST_VERSION,
+            true
+        );
 
-        // Inline script.
-        wp_add_inline_script( 'jquery-ui-sortable', $this->get_inline_script() );
+        wp_localize_script(
+            'urst-admin-menus',
+            'urstMenusConfig',
+            array(
+                'i18n' => array(
+                    'removeSection' => __( 'Remove this section?', 'unstoppable-restaurant' ),
+                    'pickDateTime'  => __( 'Please select a date and time to test.', 'unstoppable-restaurant' ),
+                    'rulesOff'      => __( 'Scheduling is disabled - menu always active', 'unstoppable-restaurant' ),
+                    'wrongDay'      => __( 'Not active on this day of week', 'unstoppable-restaurant' ),
+                    'outsideTime'   => __( 'Outside time window', 'unstoppable-restaurant' ),
+                    'beforeStart'   => __( 'Before start date', 'unstoppable-restaurant' ),
+                    'afterEnd'      => __( 'After end date', 'unstoppable-restaurant' ),
+                    'allOk'         => __( 'All rules satisfied', 'unstoppable-restaurant' ),
+                    'active'        => __( '✓ ACTIVE', 'unstoppable-restaurant' ),
+                    'inactive'      => __( '✗ INACTIVE', 'unstoppable-restaurant' ),
+                ),
+            )
+        );
     }
 
     /**
@@ -568,7 +597,7 @@ class MenuAdminPage {
                         <label><?php esc_html_e( 'Categories', 'unstoppable-restaurant' ); ?></label>
                     </th>
                     <td>
-                        <p class="description" style="margin-bottom: 10px;">
+                        <p class="description urst-mb-10">
                             <?php esc_html_e( 'Select categories to include. Drag to reorder. Leave empty for all categories.', 'unstoppable-restaurant' ); ?>
                         </p>
                         
@@ -625,7 +654,7 @@ class MenuAdminPage {
                         <label><?php esc_html_e( 'Menu Sections', 'unstoppable-restaurant' ); ?></label>
                     </th>
                     <td>
-                        <p class="description" style="margin-bottom: 10px;">
+                        <p class="description urst-mb-10">
                             <?php esc_html_e( 'Optional: Group products into custom sections. If no sections are defined, products will be grouped by category.', 'unstoppable-restaurant' ); ?>
                         </p>
                         
@@ -642,17 +671,17 @@ class MenuAdminPage {
                             <?php endif; ?>
                         </div>
                         
-                        <p style="margin-top: 12px;">
+                        <p class="urst-mt-12">
                             <button type="button" class="button" id="urst-add-section">
-                                <span class="dashicons dashicons-plus-alt" style="margin-top: 4px;"></span>
+                                <span class="dashicons dashicons-plus-alt urst-mt-4"></span>
                                 <?php esc_html_e( 'Add Section', 'unstoppable-restaurant' ); ?>
                             </button>
                         </p>
 
                         <?php // Hidden template for new sections ?>
-                        <script type="text/template" id="urst-section-template">
+                        <template id="urst-section-template">
                             <?php $this->render_section_row( '{{INDEX}}', array(), $all_products ); ?>
-                        </script>
+                        </template>
                     </td>
                 </tr>
             </table>
@@ -662,7 +691,7 @@ class MenuAdminPage {
                 <span class="dashicons dashicons-clock"></span>
                 <?php esc_html_e( 'Scheduling Rules', 'unstoppable-restaurant' ); ?>
             </h2>
-            <p class="description" style="margin-bottom: 16px;">
+            <p class="description urst-mb-16">
                 <?php esc_html_e( 'Control when this menu is active. Leave all options empty for an always-active menu.', 'unstoppable-restaurant' ); ?>
             </p>
             
@@ -790,7 +819,7 @@ class MenuAdminPage {
                                 <?php esc_html_e( 'Use current time', 'unstoppable-restaurant' ); ?>
                             </button>
                         </div>
-                        <div id="urst-preview-result" class="urst-preview-result" style="display:none;">
+                        <div id="urst-preview-result" class="urst-preview-result" hidden>
                             <span class="urst-preview-status"></span>
                             <span class="urst-preview-reason"></span>
                         </div>
@@ -904,356 +933,5 @@ class MenuAdminPage {
         return $products;
     }
 
-    /**
-     * Get inline styles.
-     *
-     * @return string
-     */
-    private function get_inline_styles() {
-        return '
-            .urst-menus-wrap { max-width: 1200px; }
-            .urst-menus-table .column-name { width: 25%; }
-            .urst-menus-table .column-slug { width: 15%; }
-            .urst-menus-table .column-layout { width: 12%; }
-            .urst-menus-table .column-categories { width: 12%; }
-            .urst-menus-table .column-shortcode { width: 30%; }
-            .urst-menus-table code { background: #f0f0f1; padding: 2px 6px; font-size: 12px; }
-            .urst-default-badge { background: #2271b1; color: #fff; padding: 2px 6px; border-radius: 3px; font-size: 11px; margin-left: 8px; vertical-align: middle; }
-            .urst-delete-link { color: #b32d2e !important; }
-            
-            .urst-menu-form { max-width: 800px; }
-            
-            .urst-layout-selector { display: flex; flex-wrap: wrap; gap: 12px; }
-            .urst-layout-option { display: block; padding: 12px 16px; border: 2px solid #dcdcde; border-radius: 4px; cursor: pointer; min-width: 140px; transition: all 0.15s; }
-            .urst-layout-option:hover { border-color: #2271b1; }
-            .urst-layout-option.selected { border-color: #2271b1; background: #f0f6fc; }
-            .urst-layout-option input { display: none; }
-            .urst-layout-name { display: block; font-weight: 600; margin-bottom: 4px; }
-            .urst-layout-desc { display: block; font-size: 12px; color: #646970; }
-            
-            .urst-category-picker { display: flex; gap: 16px; align-items: flex-start; }
-            .urst-category-available, .urst-category-selected { flex: 1; background: #f9f9f9; border: 1px solid #dcdcde; border-radius: 4px; padding: 12px; }
-            .urst-category-available h4, .urst-category-selected h4 { margin: 0 0 10px 0; font-size: 13px; }
-            .urst-category-buttons { display: flex; flex-direction: column; gap: 8px; padding-top: 40px; }
-            .urst-category-buttons .button { min-width: 40px; }
-            .urst-category-list { list-style: none; margin: 0; padding: 0; max-height: 300px; overflow-y: auto; }
-            .urst-category-list li { padding: 6px 8px; margin-bottom: 4px; background: #fff; border: 1px solid #dcdcde; border-radius: 3px; cursor: pointer; display: flex; align-items: center; gap: 6px; }
-            .urst-category-list li:hover { border-color: #2271b1; }
-            .urst-category-list li label { display: flex; align-items: center; gap: 6px; cursor: pointer; flex: 1; }
-            .urst-category-list .count { color: #646970; font-size: 12px; }
-            .urst-category-list .dashicons { color: #646970; cursor: grab; }
-            .urst-sortable li { cursor: grab; }
-            .urst-sortable li.ui-sortable-helper { background: #f0f6fc; border-color: #2271b1; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
-            .urst-sortable li.ui-sortable-placeholder { visibility: visible !important; border: 2px dashed #2271b1; background: transparent; }
 
-            /* Phase 7.3: Sections UI */
-            #urst-sections-container { margin-bottom: 8px; }
-            .urst-section-row { background: #f9f9f9; border: 1px solid #dcdcde; border-radius: 4px; margin-bottom: 8px; }
-            .urst-section-row.ui-sortable-helper { box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
-            .urst-section-row.ui-sortable-placeholder { visibility: visible !important; border: 2px dashed #2271b1; background: transparent; }
-            .urst-section-header { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid #dcdcde; background: #fff; border-radius: 3px 3px 0 0; }
-            .urst-section-header .urst-section-handle { cursor: grab; color: #646970; }
-            .urst-section-header .urst-section-label { flex: 1; padding: 4px 8px; border: 1px solid #dcdcde; border-radius: 3px; font-weight: 500; }
-            .urst-section-header .button-link { color: #646970; padding: 4px; text-decoration: none; }
-            .urst-section-header .button-link:hover { color: #2271b1; }
-            .urst-section-header .urst-section-remove:hover { color: #b32d2e; }
-            .urst-section-body { padding: 12px; display: block; }
-            .urst-section-body.collapsed { display: none; }
-            .urst-section-products label { display: block; font-weight: 500; margin-bottom: 6px; }
-            .urst-product-select { width: 100%; min-height: 120px; }
-            .urst-section-toggle .dashicons { transition: transform 0.2s; }
-            .urst-section-row.collapsed .urst-section-toggle .dashicons { transform: rotate(-90deg); }
-            .urst-section-row.collapsed .urst-section-header { border-bottom: none; border-radius: 3px; }
-
-            /* Phase 7.5: Rules Admin UI */
-            .urst-section-title { display: flex; align-items: center; gap: 8px; margin: 32px 0 8px 0; padding-top: 24px; border-top: 1px solid #dcdcde; font-size: 1.3em; }
-            .urst-section-title .dashicons { color: #2271b1; }
-            .urst-rules-table { margin-top: 16px; }
-            
-            /* Toggle switch */
-            .urst-toggle { display: flex; align-items: center; gap: 12px; cursor: pointer; }
-            .urst-toggle input { display: none; }
-            .urst-toggle-slider { position: relative; width: 44px; height: 24px; background: #c3c4c7; border-radius: 12px; transition: background 0.2s; }
-            .urst-toggle-slider:before { content: ""; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px; background: white; border-radius: 50%; transition: transform 0.2s; }
-            .urst-toggle input:checked + .urst-toggle-slider { background: #2271b1; }
-            .urst-toggle input:checked + .urst-toggle-slider:before { transform: translateX(20px); }
-            .urst-toggle-label { font-weight: 400; }
-
-            /* Days picker */
-            .urst-days-picker { display: flex; gap: 6px; flex-wrap: wrap; }
-            .urst-day-option { display: flex; align-items: center; justify-content: center; width: 48px; height: 40px; border: 2px solid #dcdcde; border-radius: 6px; cursor: pointer; transition: all 0.15s; background: #fff; }
-            .urst-day-option:hover { border-color: #2271b1; }
-            .urst-day-option.selected { border-color: #2271b1; background: #f0f6fc; }
-            .urst-day-option input { display: none; }
-            .urst-day-abbr { font-size: 13px; font-weight: 500; color: #1e1e1e; }
-            .urst-day-option.selected .urst-day-abbr { color: #2271b1; }
-
-            /* Time picker */
-            .urst-time-picker { display: flex; align-items: center; gap: 10px; }
-            .urst-time-input { width: 120px; }
-            .urst-time-separator { color: #646970; }
-            .urst-time-presets { margin-top: 10px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-            .urst-presets-label { color: #646970; font-size: 12px; }
-            .urst-time-preset { font-size: 12px; padding: 4px 8px; background: #f0f0f1; border-radius: 3px; text-decoration: none; }
-            .urst-time-preset:hover { background: #e0e0e0; color: #1e1e1e; }
-
-            /* Date picker */
-            .urst-date-picker { display: flex; align-items: center; gap: 10px; }
-            .urst-date-input { width: 160px; }
-            .urst-date-separator { color: #646970; }
-
-            /* Preview tester */
-            .urst-preview-tester { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-            .urst-datetime-input { width: 220px; }
-            .urst-preview-result { margin-top: 12px; padding: 12px 16px; border-radius: 4px; display: flex; align-items: center; gap: 8px; }
-            .urst-preview-result.active { background: #d1fae5; border: 1px solid #10b981; }
-            .urst-preview-result.inactive { background: #fef2f2; border: 1px solid #ef4444; }
-            .urst-preview-status { font-weight: 600; }
-            .urst-preview-reason { color: #646970; }
-
-            /* Disable rules rows when scheduling is off */
-            .urst-rules-row { transition: opacity 0.2s; }
-            .urst-rules-disabled .urst-rules-row { opacity: 0.5; pointer-events: none; }
-        ';
-    }
-
-    /**
-     * Get inline script.
-     *
-     * @return string
-     */
-    private function get_inline_script() {
-        return "
-            jQuery(document).ready(function($) {
-                // Layout selector
-                $('.urst-layout-option').on('click', function() {
-                    $('.urst-layout-option').removeClass('selected');
-                    $(this).addClass('selected');
-                    $(this).find('input').prop('checked', true);
-                });
-
-                // Category picker - add categories
-                $('#urst-add-categories').on('click', function() {
-                    $('#urst-available-categories input:checked').each(function() {
-                        var li = $(this).closest('li');
-                        var id = li.data('id');
-                        var name = li.find('label').text().trim();
-                        var count = li.find('.count').text();
-                        
-                        li.remove();
-                        
-                        $('#urst-selected-categories').append(
-                            '<li data-id=\"' + id + '\">' +
-                            '<input type=\"hidden\" name=\"menu_categories[]\" value=\"' + id + '\">' +
-                            '<span class=\"dashicons dashicons-menu\"></span> ' +
-                            name.replace(count, '') +
-                            '<span class=\"count\">' + count + '</span>' +
-                            '</li>'
-                        );
-                    });
-                });
-
-                // Category picker - remove categories
-                $('#urst-remove-categories').on('click', function() {
-                    $('#urst-selected-categories li').each(function() {
-                        if ($(this).hasClass('selected-for-remove')) {
-                            var li = $(this);
-                            var id = li.data('id');
-                            var name = li.text().trim();
-                            var count = li.find('.count').text();
-                            
-                            li.remove();
-                            
-                            $('#urst-available-categories').append(
-                                '<li data-id=\"' + id + '\">' +
-                                '<label><input type=\"checkbox\" value=\"' + id + '\">' +
-                                name.replace(count, '').trim() +
-                                ' <span class=\"count\">' + count + '</span></label>' +
-                                '</li>'
-                            );
-                        }
-                    });
-                });
-
-                // Toggle selection in selected list
-                $('#urst-selected-categories').on('click', 'li', function(e) {
-                    if (!$(e.target).is('.dashicons')) {
-                        $(this).toggleClass('selected-for-remove');
-                    }
-                });
-
-                // Sortable for selected categories
-                $('#urst-selected-categories').sortable({
-                    placeholder: 'ui-sortable-placeholder',
-                    handle: '.dashicons',
-                    cursor: 'grabbing'
-                });
-
-                // ===== Phase 7.3: Sections functionality =====
-                var sectionIndex = $('#urst-sections-container .urst-section-row').length;
-
-                // Make sections sortable
-                $('#urst-sections-container').sortable({
-                    placeholder: 'ui-sortable-placeholder',
-                    handle: '.urst-section-handle',
-                    cursor: 'grabbing',
-                    items: '.urst-section-row',
-                    update: function() {
-                        reindexSections();
-                    }
-                });
-
-                // Add new section
-                $('#urst-add-section').on('click', function() {
-                    var template = $('#urst-section-template').html();
-                    template = template.replace(/{{INDEX}}/g, sectionIndex);
-                    $('#urst-sections-container').append(template);
-                    sectionIndex++;
-                });
-
-                // Remove section
-                $(document).on('click', '.urst-section-remove', function() {
-                    if (confirm('Remove this section?')) {
-                        $(this).closest('.urst-section-row').remove();
-                        reindexSections();
-                    }
-                });
-
-                // Toggle section collapse
-                $(document).on('click', '.urst-section-toggle', function() {
-                    var row = $(this).closest('.urst-section-row');
-                    row.toggleClass('collapsed');
-                    row.find('.urst-section-body').toggleClass('collapsed');
-                });
-
-                // Reindex sections after reorder/delete
-                function reindexSections() {
-                    $('#urst-sections-container .urst-section-row').each(function(newIndex) {
-                        var row = $(this);
-                        row.attr('data-index', newIndex);
-                        row.find('input, select, textarea').each(function() {
-                            var name = $(this).attr('name');
-                            if (name) {
-                                name = name.replace(/menu_sections\\[\\d+\\]/g, 'menu_sections[' + newIndex + ']');
-                                $(this).attr('name', name);
-                            }
-                        });
-                    });
-                    sectionIndex = $('#urst-sections-container .urst-section-row').length;
-                }
-
-                // ===== Phase 7.5: Rules functionality =====
-                
-                // Toggle rules enabled state
-                function updateRulesState() {
-                    var enabled = $('#menu_rules_enabled').is(':checked');
-                    $('.urst-rules-table').toggleClass('urst-rules-disabled', !enabled);
-                }
-                updateRulesState();
-                $('#menu_rules_enabled').on('change', updateRulesState);
-
-                // Day picker toggle
-                $('.urst-day-option').on('click', function() {
-                    $(this).toggleClass('selected');
-                    var checkbox = $(this).find('input[type=checkbox]');
-                    checkbox.prop('checked', !checkbox.prop('checked'));
-                });
-
-                // Time presets
-                $('.urst-time-preset').on('click', function() {
-                    var start = $(this).data('start');
-                    var end = $(this).data('end');
-                    $('#menu_rules_time_start').val(start);
-                    $('#menu_rules_time_end').val(end);
-                });
-
-                // Preview - use current time
-                $('#urst-preview-now').on('click', function() {
-                    var now = new Date();
-                    var offset = now.getTimezoneOffset();
-                    now = new Date(now.getTime() - (offset * 60000));
-                    var isoStr = now.toISOString().slice(0, 16);
-                    $('#urst-preview-datetime').val(isoStr);
-                });
-
-                // Preview - test rules (requires AJAX endpoint)
-                \$('#urst-preview-rules').on('click', function() {
-                    var datetime = \$('#urst-preview-datetime').val();
-                    if (!datetime) {
-                        alert('Please select a date and time to test.');
-                        return;
-                    }
-
-                    var \$result = \$('#urst-preview-result');
-                    var \$status = \$result.find('.urst-preview-status');
-                    var \$reason = \$result.find('.urst-preview-reason');
-
-                    // Get current form values
-                    var rulesEnabled = \$('#menu_rules_enabled').is(':checked');
-                    var days = [];
-                    \$('input[name=\"menu_rules_days[]\"]:checked').each(function() {
-                        days.push(parseInt(\$(this).val()));
-                    });
-                    var timeStart = \$('#menu_rules_time_start').val();
-                    var timeEnd = \$('#menu_rules_time_end').val();
-                    var dateStart = \$('#menu_rules_date_start').val();
-                    var dateEnd = \$('#menu_rules_date_end').val();
-
-                    // Client-side preview (simple check)
-                    var testDate = new Date(datetime);
-                    var dayOfWeek = testDate.getDay();
-                    var testTime = datetime.slice(11, 16);
-                    var testDateStr = datetime.slice(0, 10);
-
-                    var isActive = true;
-                    var reason = '';
-
-                    if (!rulesEnabled) {
-                        reason = 'Scheduling is disabled - menu always active';
-                    } else {
-                        // Check day of week
-                        if (days.length > 0 && days.indexOf(dayOfWeek) === -1) {
-                            isActive = false;
-                            reason = 'Not active on this day of week';
-                        }
-                        
-                        // Check time window
-                        if (isActive && timeStart && timeEnd) {
-                            if (timeStart <= timeEnd) {
-                                // Normal range (e.g., 11:00 to 15:00)
-                                if (testTime < timeStart || testTime > timeEnd) {
-                                    isActive = false;
-                                    reason = 'Outside time window (' + timeStart + ' - ' + timeEnd + ')';
-                                }
-                            } else {
-                                // Overnight range (e.g., 22:00 to 02:00)
-                                if (testTime < timeStart && testTime > timeEnd) {
-                                    isActive = false;
-                                    reason = 'Outside time window (' + timeStart + ' - ' + timeEnd + ')';
-                                }
-                            }
-                        }
-                        
-                        // Check date range
-                        if (isActive && dateStart && testDateStr < dateStart) {
-                            isActive = false;
-                            reason = 'Before start date (' + dateStart + ')';
-                        }
-                        if (isActive && dateEnd && testDateStr > dateEnd) {
-                            isActive = false;
-                            reason = 'After end date (' + dateEnd + ')';
-                        }
-                        
-                        if (isActive) {
-                            reason = 'All rules satisfied';
-                        }
-                    }
-
-                    \$result.removeClass('active inactive').addClass(isActive ? 'active' : 'inactive').show();
-                    \$status.text(isActive ? '✓ ACTIVE' : '✗ INACTIVE');
-                    \$reason.text(reason);
-                });
-            });
-        ";
-    }
 }

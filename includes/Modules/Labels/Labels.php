@@ -80,6 +80,58 @@ class Labels implements ModuleInterface {
         // Make labels available via filter.
         add_filter( 'urst_get_product_labels', array( $this, 'get_product_labels' ), 10, 2 );
         add_filter( 'urst_available_labels', array( $this, 'get_available_labels' ) );
+
+        // Label colours as CSS classes (no inline style attributes).
+        add_action( 'wp_enqueue_scripts', array( $this, 'add_label_styles' ), 20 );
+        add_action( 'admin_enqueue_scripts', array( $this, 'add_admin_label_styles' ) );
+    }
+
+    /**
+     * Build one CSS rule per label so markup only needs the class.
+     *
+     * @return string
+     */
+    private function get_label_css() {
+        $css = '';
+        foreach ( $this->available_labels as $key => $label ) {
+            $class = sanitize_html_class( $key );
+            $color = isset( $label['color'] ) ? sanitize_hex_color( $label['color'] ) : '';
+            if ( '' === $class || empty( $color ) ) {
+                continue;
+            }
+            $css .= sprintf(
+                '.ur-product-label--%1$s,.ur-modal-label--%1$s{--label-color:%2$s;}.urst-label-icon--%1$s{color:%2$s;}',
+                $class,
+                $color
+            );
+        }
+        return $css;
+    }
+
+    /**
+     * Attach label colours to the front-end stylesheet.
+     */
+    public function add_label_styles() {
+        if ( wp_style_is( 'urst-frontend', 'registered' ) ) {
+            wp_add_inline_style( 'urst-frontend', $this->get_label_css() );
+        }
+    }
+
+    /**
+     * Attach label colours on the product edit screen (Product Labels box).
+     *
+     * @param string $hook Current admin page.
+     */
+    public function add_admin_label_styles( $hook ) {
+        if ( ! in_array( $hook, array( 'post.php', 'post-new.php' ), true ) || 'product' !== get_post_type() ) {
+            return;
+        }
+        wp_register_style( 'urst-product-labels', false, array(), URST_VERSION );
+        wp_enqueue_style( 'urst-product-labels' );
+        wp_add_inline_style(
+            'urst-product-labels',
+            '.urst-product-labels-metabox .urst-label-intro{margin-bottom:10px;}.urst-product-labels-metabox .urst-label-choice{display:block;margin-bottom:6px;cursor:pointer;}' . $this->get_label_css()
+        );
     }
 
     /**
@@ -175,18 +227,18 @@ class Labels implements ModuleInterface {
         wp_nonce_field( 'urst_save_product_labels', 'urst_labels_nonce' );
         ?>
         <div class="urst-product-labels-metabox">
-            <p class="description" style="margin-bottom: 10px;">
+            <p class="description urst-label-intro">
                 <?php esc_html_e( 'Select labels to display on this product.', 'unstoppable-restaurant' ); ?>
             </p>
             <?php foreach ( $this->available_labels as $key => $label ) : ?>
-                <label style="display: block; margin-bottom: 6px; cursor: pointer;">
+                <label class="urst-label-choice">
                     <input 
                         type="checkbox" 
                         name="urst_product_labels[]" 
                         value="<?php echo esc_attr( $key ); ?>"
                         <?php checked( in_array( $key, $saved_labels, true ) ); ?>
                     />
-                    <span style="color: <?php echo esc_attr( $label['color'] ); ?>;">
+                    <span class="urst-label-icon--<?php echo esc_attr( sanitize_html_class( $key ) ); ?>">
                         <?php echo esc_html( $label['icon'] ); ?>
                     </span>
                     <?php echo esc_html( $label['label'] ); ?>
@@ -272,9 +324,8 @@ class Labels implements ModuleInterface {
             if ( isset( $this->available_labels[ $key ] ) ) {
                 $label = $this->available_labels[ $key ];
                 printf(
-                    '<span class="ur-product-label ur-product-label--%s" style="--label-color: %s;" title="%s">%s</span>',
-                    esc_attr( $key ),
-                    esc_attr( $label['color'] ),
+                    '<span class="ur-product-label ur-product-label--%s" title="%s">%s</span>',
+                    esc_attr( sanitize_html_class( $key ) ),
                     esc_attr( $label['label'] ),
                     esc_html( $label['icon'] )
                 );
@@ -299,9 +350,8 @@ class Labels implements ModuleInterface {
         echo '<div class="ur-modal-labels">';
         foreach ( $labels as $key => $label ) {
             printf(
-                '<span class="ur-modal-label ur-modal-label--%s" style="--label-color: %s;">%s %s</span>',
-                esc_attr( $key ),
-                esc_attr( $label['color'] ),
+                '<span class="ur-modal-label ur-modal-label--%s">%s %s</span>',
+                esc_attr( sanitize_html_class( $key ) ),
                 esc_html( $label['icon'] ),
                 esc_html( $label['label'] )
             );

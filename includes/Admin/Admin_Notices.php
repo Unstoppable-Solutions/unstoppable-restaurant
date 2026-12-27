@@ -9,6 +9,8 @@
 
 namespace Unstoppable\Restaurant\Admin;
 
+use Unstoppable\Restaurant\Core\Assets;
+
 // Prevent direct access.
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
@@ -65,56 +67,37 @@ class Admin_Notices {
     }
 
     /**
-     * Enqueue admin scripts for notice dismissal.
+     * Enqueue the notice dismissal script on the plugin's own screens.
      */
     public function enqueue_scripts() {
-        wp_add_inline_script( 'jquery', $this->get_dismiss_script() );
-    }
+        if ( ! Assets::is_plugin_screen() ) {
+            return;
+        }
 
-    /**
-     * Get dismiss script.
-     *
-     * @return string
-     */
-    private function get_dismiss_script() {
-        return "
-        jQuery(document).ready(function($) {
-            $(document).on('click', '.urst-notice .notice-dismiss, .urst-dismiss-notice', function(e) {
-                var \$notice = $(this).closest('.urst-notice');
-                var noticeType = \$notice.data('notice');
-                var noticeCode = \$notice.data('code') || '';
-                
-                if (noticeType) {
-                    $.ajax({
-                        url: ajaxurl,
-                        type: 'POST',
-                        data: {
-                            action: 'urst_dismiss_notice',
-                            notice: noticeType,
-                            code: noticeCode,
-                            nonce: '" . wp_create_nonce( 'urst_dismiss_notice' ) . "'
-                        }
-                    });
-                }
-                
-                if ($(this).hasClass('urst-dismiss-notice')) {
-                    e.preventDefault();
-                    \$notice.fadeOut();
-                }
-            });
-        });
-        ";
+        wp_enqueue_script(
+            'urst-admin-notices',
+            URST_PLUGIN_URL . 'assets/js/admin-notices.js',
+            array( 'jquery' ),
+            URST_VERSION,
+            true
+        );
+
+        wp_localize_script(
+            'urst-admin-notices',
+            'urstNoticesConfig',
+            array(
+                'ajaxUrl' => admin_url( 'admin-ajax.php' ),
+                'nonce'   => wp_create_nonce( 'urst_dismiss_notice' ),
+            )
+        );
     }
 
     /**
      * Display all active notices.
      */
     public function display_notices() {
-        // Welcome/Setup notice (shows once after activation).
+        // Welcome/Setup notice (shows once after activation, on our screens only).
         $this->maybe_show_welcome_notice();
-
-        // Review request (shows after 7 days of use).
-        $this->maybe_show_review_notice();
     }
 
     /**
@@ -131,18 +114,8 @@ class Admin_Notices {
             return;
         }
 
-        // Only show on relevant pages.
-        $screen = get_current_screen();
-        if ( ! $screen ) {
-            return;
-        }
-
-        $is_allowed = 'dashboard' === $screen->id
-            || strpos( $screen->id, $this->prefix ) !== false
-            || strpos( $screen->id, 'unstoppable-restaurant' ) !== false
-            || strpos( $screen->id, 'woocommerce' ) !== false;
-
-        if ( ! $is_allowed ) {
+        // Notices appear on the plugin's own screens and nowhere else.
+        if ( ! Assets::is_plugin_screen() ) {
             return;
         }
 
@@ -151,62 +124,9 @@ class Admin_Notices {
             <p>
                 <strong><?php echo esc_html( $this->plugin_name ); ?></strong> —
                 <?php esc_html_e( 'Thanks for installing! Get started by configuring your settings and adding the menu to a page.', 'unstoppable-restaurant' ); ?>
-                <a href="<?php echo esc_url( admin_url( 'admin.php?page=unstoppable-restaurant&tab=settings' ) ); ?>" class="button button-primary" style="margin-left: 10px;">
-                    <?php esc_html_e( 'Go to Settings', 'unstoppable-restaurant' ); ?>
+                <a href="<?php echo esc_url( admin_url( 'admin.php?page=urst-menus' ) ); ?>" class="button button-primary urst-ml-10">
+                    <?php esc_html_e( 'Set Up Your Menu', 'unstoppable-restaurant' ); ?>
                 </a>
-            </p>
-        </div>
-        <?php
-    }
-
-    /**
-     * Review request notice after 7 days.
-     */
-    private function maybe_show_review_notice() {
-        // Check if already dismissed.
-        if ( get_option( $this->prefix . '_review_notice_dismissed' ) ) {
-            return;
-        }
-
-        // Check install date.
-        $install_date = get_option( $this->prefix . '_install_date' );
-        if ( ! $install_date ) {
-            update_option( $this->prefix . '_install_date', time() );
-            return;
-        }
-
-        // Show after 7 days.
-        if ( time() < ( $install_date + ( 7 * DAY_IN_SECONDS ) ) ) {
-            return;
-        }
-
-        // Only show to admins.
-        if ( ! current_user_can( 'manage_woocommerce' ) ) {
-            return;
-        }
-
-        // Only show on plugin pages.
-        $screen = get_current_screen();
-        if ( ! $screen || strpos( $screen->id, 'unstoppable-restaurant' ) === false ) {
-            return;
-        }
-
-        ?>
-        <div class="notice notice-info is-dismissible urst-notice" data-notice="review">
-            <p>
-                <?php
-                printf(
-                    /* translators: %s: Plugin name */
-                    esc_html__( 'Enjoying %s? Please leave a review to help others discover the plugin!', 'unstoppable-restaurant' ),
-                    '<strong>' . esc_html( $this->plugin_name ) . '</strong>'
-                );
-                ?>
-                <a href="https://wordpress.org/support/plugin/unstoppable-restaurant/reviews/#new-post" target="_blank" class="button button-primary" style="margin-left: 10px;">
-                    <?php esc_html_e( 'Leave a Review', 'unstoppable-restaurant' ); ?>
-                </a>
-                <button type="button" class="button urst-dismiss-notice" data-notice="review" style="margin-left: 5px;">
-                    <?php esc_html_e( 'Maybe Later', 'unstoppable-restaurant' ); ?>
-                </button>
             </p>
         </div>
         <?php
@@ -218,29 +138,29 @@ class Admin_Notices {
     public function ajax_dismiss_notice() {
         // Verify nonce.
         if ( ! check_ajax_referer( 'urst_dismiss_notice', 'nonce', false ) ) {
-            wp_send_json_error( 'Invalid security token.' );
+            wp_send_json_error( __( 'Invalid security token.', 'unstoppable-restaurant' ) );
         }
 
         // Verify permissions.
         if ( ! current_user_can( 'manage_woocommerce' ) ) {
-            wp_send_json_error( 'Permission denied.' );
+            wp_send_json_error( __( 'Permission denied.', 'unstoppable-restaurant' ) );
         }
 
-        $notice = isset( $_POST['notice'] ) ? sanitize_key( $_POST['notice'] ) : '';
+        $notice = isset( $_POST['notice'] ) ? sanitize_key( wp_unslash( $_POST['notice'] ) ) : '';
 
         if ( empty( $notice ) ) {
-            wp_send_json_error( 'Invalid notice.' );
+            wp_send_json_error( __( 'Invalid notice.', 'unstoppable-restaurant' ) );
         }
 
         // Whitelist allowed notice types.
-        $allowed_notices = array( 'welcome', 'review', 'upgrade', 'license', 'announcement', 'health' );
+        $allowed_notices = array( 'welcome', 'health' );
         if ( ! in_array( $notice, $allowed_notices, true ) ) {
-            wp_send_json_error( 'Invalid notice type.' );
+            wp_send_json_error( __( 'Invalid notice type.', 'unstoppable-restaurant' ) );
         }
 
         // Special handling for health warnings (track individual codes).
         if ( 'health' === $notice ) {
-            $code = isset( $_POST['code'] ) ? sanitize_key( $_POST['code'] ) : '';
+            $code = isset( $_POST['code'] ) ? sanitize_key( wp_unslash( $_POST['code'] ) ) : '';
             if ( $code ) {
                 $dismissed = get_option( 'urst_health_warnings_dismissed', array() );
                 if ( ! in_array( $code, $dismissed, true ) ) {
@@ -254,11 +174,6 @@ class Admin_Notices {
 
         // Save dismissal.
         update_option( $this->prefix . '_' . $notice . '_notice_dismissed', true );
-
-        // For notices that re-show after a period, save the date.
-        if ( in_array( $notice, array( 'upgrade', 'license' ), true ) ) {
-            update_option( $this->prefix . '_' . $notice . '_notice_dismissed_date', time() );
-        }
 
         wp_send_json_success();
     }

@@ -249,6 +249,27 @@ class Scheduling implements ModuleInterface {
             6 => __( 'Saturday', 'unstoppable-restaurant' ),
         );
 
+        wp_enqueue_script(
+            'urst-admin-schedule',
+            URST_PLUGIN_URL . 'assets/js/admin-schedule.js',
+            array( 'jquery' ),
+            URST_VERSION,
+            true
+        );
+        wp_localize_script(
+            'urst-admin-schedule',
+            'urstScheduleConfig',
+            array(
+                'i18n' => array(
+                    'selectDate'        => __( 'Please select a date.', 'unstoppable-restaurant' ),
+                    'selectBoth'        => __( 'Please select both start and end dates.', 'unstoppable-restaurant' ),
+                    'endAfterStart'     => __( 'End date must be after start date.', 'unstoppable-restaurant' ),
+                    'reasonPlaceholder' => __( 'Reason (optional)', 'unstoppable-restaurant' ),
+                    'noClosures'        => __( 'No closures scheduled.', 'unstoppable-restaurant' ),
+                ),
+            )
+        );
+
         include __DIR__ . '/views/admin-schedule.php';
     }
 

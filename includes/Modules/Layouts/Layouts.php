@@ -57,28 +57,35 @@ class Layouts implements ModuleInterface {
      */
     public function init() {
         // Output custom CSS variables.
-        add_action( 'wp_head', array( $this, 'output_custom_css' ), 100 );
+        add_action( 'wp_enqueue_scripts', array( $this, 'output_custom_css' ), 20 );
     }
 
     /**
-     * Output custom CSS variables from settings.
+     * Attach the colour variables from settings to the design-system stylesheet.
+     *
+     * Uses wp_add_inline_style() so no <style> tag is printed by hand.
      */
     public function output_custom_css() {
-        $settings = Settings::instance();
-        $primary  = $settings->get( 'primary_color', '#2563eb' );
-        $accent   = $settings->get( 'accent_color', '#059669' );
+        if ( ! wp_style_is( 'urst-design-system', 'registered' ) ) {
+            return;
+        }
 
-        ?>
-        <style id="urst-custom-css">
-            :root {
-                --ur-color-primary: <?php echo esc_attr( $primary ); ?>;
-                --ur-color-primary-hover: <?php echo esc_attr( $this->adjust_brightness( $primary, -15 ) ); ?>;
-                --ur-color-primary-light: <?php echo esc_attr( $this->hex_to_rgba( $primary, 0.1 ) ); ?>;
-                --ur-color-accent: <?php echo esc_attr( $accent ); ?>;
-                --ur-color-accent-hover: <?php echo esc_attr( $this->adjust_brightness( $accent, -15 ) ); ?>;
-            }
-        </style>
-        <?php
+        $settings = Settings::instance();
+        $primary  = sanitize_hex_color( $settings->get( 'primary_color', '#2563eb' ) );
+        $accent   = sanitize_hex_color( $settings->get( 'accent_color', '#059669' ) );
+        $primary  = $primary ? $primary : '#2563eb';
+        $accent   = $accent ? $accent : '#059669';
+
+        $css = sprintf(
+            ':root{--ur-color-primary:%1$s;--ur-color-primary-hover:%2$s;--ur-color-primary-light:%3$s;--ur-color-accent:%4$s;--ur-color-accent-hover:%5$s;}',
+            $primary,
+            $this->adjust_brightness( $primary, -15 ),
+            $this->hex_to_rgba( $primary, 0.1 ),
+            $accent,
+            $this->adjust_brightness( $accent, -15 )
+        );
+
+        wp_add_inline_style( 'urst-design-system', $css );
     }
 
     /**

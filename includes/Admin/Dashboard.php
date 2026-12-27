@@ -78,24 +78,19 @@ class Dashboard {
         );
 
         // Add gold color styling to menu icon.
-        add_action( 'admin_head', array( $this, 'admin_menu_icon_style' ) );
+        add_action( 'admin_enqueue_scripts', array( $this, 'admin_menu_icon_style' ) );
     }
 
     /**
      * Add gold color styling to admin menu icon.
      */
     public function admin_menu_icon_style() {
-        ?>
-        <style>
-            #adminmenu .toplevel_page_unstoppable-restaurant .wp-menu-image:before {
-                color: #f0b849;
-            }
-            #adminmenu .toplevel_page_unstoppable-restaurant:hover .wp-menu-image:before,
-            #adminmenu .toplevel_page_unstoppable-restaurant.current .wp-menu-image:before {
-                color: #fff;
-            }
-        </style>
-        <?php
+        wp_enqueue_style(
+            'urst-admin-menu',
+            URST_PLUGIN_URL . 'assets/css/admin-menu.css',
+            array(),
+            URST_VERSION
+        );
     }
 
     /**
@@ -110,13 +105,27 @@ class Dashboard {
 
         wp_enqueue_style(
             'urst-dashboard',
-            URST_PLUGIN_URL . 'assets/css/admin.css',
+            URST_PLUGIN_URL . 'assets/css/admin-dashboard.css',
             array(),
             URST_VERSION
         );
 
-        // Inline dashboard styles.
-        wp_add_inline_style( 'urst-dashboard', $this->get_dashboard_styles() );
+        wp_enqueue_script(
+            'urst-admin-dashboard',
+            URST_PLUGIN_URL . 'assets/js/admin-dashboard.js',
+            array( 'jquery' ),
+            URST_VERSION,
+            true
+        );
+        wp_localize_script(
+            'urst-admin-dashboard',
+            'urstDashboardConfig',
+            array(
+                'i18n' => array(
+                    'copied' => __( 'Copied to clipboard!', 'unstoppable-restaurant' ),
+                ),
+            )
+        );
     }
 
     /**
@@ -126,7 +135,7 @@ class Dashboard {
         $status = $this->get_status_data();
         ?>
         <div class="wrap urst-dashboard">
-            <h1 class="wp-heading-inline" style="display:none;"><?php esc_html_e( 'Restaurant', 'unstoppable-restaurant' ); ?></h1>
+            <h1 class="wp-heading-inline urst-notice-anchor"><?php esc_html_e( 'Restaurant', 'unstoppable-restaurant' ); ?></h1>
             <hr class="wp-header-end">
             <?php $this->render_header( $status ); ?>
             
@@ -625,28 +634,12 @@ class Dashboard {
                 <button type="button" class="button urst-show-diagnostics">
                     <?php esc_html_e( 'View Info', 'unstoppable-restaurant' ); ?>
                 </button>
-                <div class="urst-diagnostics-panel" style="display: none;">
+                <div class="urst-diagnostics-panel" hidden>
                     <?php $this->render_diagnostics(); ?>
                 </div>
             </div>
         </div>
 
-        <script>
-        jQuery(document).ready(function($) {
-            // Copy shortcode
-            $('.urst-copy-btn').on('click', function() {
-                var text = $(this).data('copy');
-                navigator.clipboard.writeText(text).then(function() {
-                    alert('Copied to clipboard!');
-                });
-            });
-
-            // Toggle diagnostics
-            $('.urst-show-diagnostics').on('click', function() {
-                $(this).closest('.urst-utility-card').find('.urst-diagnostics-panel').slideToggle();
-            });
-        });
-        </script>
         <?php
     }
 
@@ -705,344 +698,4 @@ class Dashboard {
         return $page_id ? absint( $page_id ) : false;
     }
 
-    /**
-     * Get dashboard CSS styles.
-     *
-     * @return string
-     */
-    private function get_dashboard_styles() {
-        return '
-            /* Dashboard Layout */
-            .urst-dashboard { max-width: 1400px; margin: 20px auto; padding: 0 20px; }
-            
-            /* Header */
-            .urst-dashboard-header {
-                background: linear-gradient(135deg, #1e3a5f 0%, #2d5a87 100%);
-                border-radius: 12px;
-                padding: 30px;
-                margin-bottom: 30px;
-                color: #fff;
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                flex-wrap: wrap;
-                gap: 20px;
-            }
-            .urst-header-main h1 {
-                color: #fff;
-                margin: 0 0 8px 0;
-                font-size: 28px;
-                display: flex;
-                align-items: center;
-                gap: 12px;
-            }
-            .urst-header-main h1 .dashicons {
-                font-size: 32px;
-                width: 32px;
-                height: 32px;
-                color: #f0b849;
-            }
-            .urst-tagline {
-                color: rgba(255,255,255,0.8);
-                margin: 0;
-                font-size: 15px;
-            }
-            
-            /* Status Bar */
-            .urst-status-bar {
-                display: flex;
-                gap: 24px;
-                flex-wrap: wrap;
-            }
-            .urst-status-item {
-                display: flex;
-                align-items: center;
-                gap: 8px;
-                font-size: 14px;
-                background: rgba(255,255,255,0.1);
-                padding: 8px 16px;
-                border-radius: 20px;
-            }
-            .urst-status-item .dashicons {
-                font-size: 16px;
-                width: 16px;
-                height: 16px;
-                opacity: 0.8;
-            }
-            .urst-status-indicator {
-                width: 10px;
-                height: 10px;
-                border-radius: 50%;
-                display: inline-block;
-            }
-            .urst-status-indicator.is-live {
-                background: #10b981;
-                box-shadow: 0 0 8px #10b981;
-                animation: pulse 2s infinite;
-            }
-            .urst-status-indicator.is-paused {
-                background: #ef4444;
-            }
-            @keyframes pulse {
-                0%, 100% { opacity: 1; }
-                50% { opacity: 0.5; }
-            }
-            .urst-status-label {
-                font-weight: 600;
-                text-transform: uppercase;
-                letter-spacing: 0.5px;
-            }
-            .urst-status-text strong {
-                color: #fff;
-            }
-            
-            /* Insights Panel - Phase 7.7 */
-            .urst-insights-panel {
-                background: #fff;
-                border: 1px solid #e5e7eb;
-                border-radius: 12px;
-                padding: 20px 24px;
-                margin-bottom: 24px;
-            }
-            .urst-insights-title {
-                display: flex;
-                align-items: center;
-                gap: 8px;
-                font-size: 16px;
-                font-weight: 600;
-                color: #1e1e1e;
-                margin: 0 0 16px 0;
-            }
-            .urst-insights-title .dashicons {
-                color: #f0b849;
-            }
-            .urst-insights-list {
-                display: flex;
-                flex-direction: column;
-                gap: 10px;
-            }
-            .urst-insight {
-                display: flex;
-                align-items: flex-start;
-                gap: 10px;
-                padding: 10px 14px;
-                border-radius: 6px;
-                font-size: 14px;
-                line-height: 1.4;
-            }
-            .urst-insight .dashicons {
-                flex-shrink: 0;
-                margin-top: 1px;
-            }
-            .urst-insight-message {
-                flex: 1;
-            }
-            .urst-insight-info {
-                background: #f0f6fc;
-                border-left: 3px solid #2271b1;
-            }
-            .urst-insight-info .dashicons {
-                color: #2271b1;
-            }
-            .urst-insight-success {
-                background: #ecfdf5;
-                border-left: 3px solid #10b981;
-            }
-            .urst-insight-success .dashicons {
-                color: #10b981;
-            }
-            .urst-insight-warning {
-                background: #fffbeb;
-                border-left: 3px solid #f59e0b;
-            }
-            .urst-insight-warning .dashicons {
-                color: #f59e0b;
-            }
-            
-            /* Dashboard Grid */
-            .urst-dashboard-grid {
-                display: grid;
-                grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-                gap: 24px;
-                margin-bottom: 40px;
-            }
-            
-            /* Action Cards */
-            .urst-card-action {
-                background: #fff;
-                border: 1px solid #e5e7eb;
-                border-radius: 12px;
-                padding: 24px;
-                display: flex;
-                flex-direction: column;
-                transition: all 0.2s;
-            }
-            .urst-card-action:hover {
-                border-color: #2271b1;
-                box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-            }
-            .urst-card-icon {
-                width: 48px;
-                height: 48px;
-                background: linear-gradient(135deg, #f0f6fc 0%, #e8f0fe 100%);
-                border-radius: 12px;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                margin-bottom: 16px;
-            }
-            .urst-card-icon .dashicons {
-                font-size: 24px;
-                width: 24px;
-                height: 24px;
-                color: #2271b1;
-            }
-            .urst-card-content {
-                flex: 1;
-            }
-            .urst-card-content h3 {
-                margin: 0 0 8px 0;
-                font-size: 18px;
-                color: #1e1e1e;
-            }
-            .urst-card-stat {
-                margin: 0 0 8px 0;
-                font-size: 14px;
-                color: #646970;
-            }
-            .urst-card-desc {
-                margin: 0 0 16px 0;
-                font-size: 13px;
-                color: #646970;
-                line-height: 1.5;
-            }
-            .urst-card-actions {
-                margin-top: auto;
-            }
-            .urst-card-actions .button-primary {
-                width: 100%;
-                text-align: center;
-                padding: 10px 16px;
-                height: auto;
-            }
-            
-            /* Badges */
-            .urst-badge {
-                display: inline-block;
-                padding: 4px 10px;
-                border-radius: 12px;
-                font-size: 12px;
-                font-weight: 500;
-                background: #f0f0f1;
-                color: #646970;
-            }
-            .urst-badge-success {
-                background: #d1fae5;
-                color: #065f46;
-            }
-            
-            /* Utilities Section */
-            .urst-utilities {
-                background: #f9fafb;
-                border-radius: 12px;
-                padding: 30px;
-            }
-            .urst-utilities-title {
-                margin: 0 0 24px 0;
-                font-size: 18px;
-                color: #1e1e1e;
-            }
-            .urst-utilities-grid {
-                display: grid;
-                grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-                gap: 20px;
-            }
-            .urst-utility-card {
-                background: #fff;
-                border: 1px solid #e5e7eb;
-                border-radius: 8px;
-                padding: 20px;
-            }
-            .urst-utility-card > .dashicons {
-                font-size: 24px;
-                width: 24px;
-                height: 24px;
-                color: #2271b1;
-                margin-bottom: 12px;
-            }
-            .urst-utility-card h4 {
-                margin: 0 0 8px 0;
-                font-size: 15px;
-            }
-            .urst-utility-card p {
-                margin: 0 0 12px 0;
-                font-size: 13px;
-                color: #646970;
-            }
-            .urst-shortcode-box {
-                display: flex;
-                align-items: center;
-                gap: 8px;
-                background: #f0f0f1;
-                padding: 8px 12px;
-                border-radius: 4px;
-            }
-            .urst-shortcode-box code {
-                flex: 1;
-                background: none;
-                font-size: 13px;
-            }
-            .urst-copy-btn {
-                padding: 4px 8px !important;
-                min-height: 0 !important;
-            }
-            .urst-copy-btn .dashicons {
-                font-size: 14px;
-                width: 14px;
-                height: 14px;
-            }
-            .urst-muted {
-                color: #a0a5aa;
-                font-style: italic;
-            }
-            .urst-utility-card .button .dashicons {
-                font-size: 14px;
-                width: 14px;
-                height: 14px;
-                vertical-align: text-bottom;
-                margin-left: 4px;
-            }
-            
-            /* Diagnostics */
-            .urst-diagnostics-panel {
-                margin-top: 12px;
-                padding-top: 12px;
-                border-top: 1px solid #e5e7eb;
-            }
-            .urst-diagnostics-table {
-                width: 100%;
-                font-size: 12px;
-            }
-            .urst-diagnostics-table th {
-                text-align: left;
-                padding: 4px 8px 4px 0;
-                color: #646970;
-                font-weight: 500;
-            }
-            .urst-diagnostics-table td {
-                padding: 4px 0;
-            }
-            
-            /* Responsive */
-            @media (max-width: 782px) {
-                .urst-dashboard-header {
-                    flex-direction: column;
-                    text-align: center;
-                }
-                .urst-status-bar {
-                    justify-content: center;
-                }
-            }
-        ';
-    }
 }

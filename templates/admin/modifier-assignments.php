@@ -24,27 +24,6 @@ $all_categories = get_terms( array(
 ) );
 ?>
 
-<style>
-.urst-assignments { padding: 10px 0; }
-.urst-assignments .urst-field-group { margin-bottom: 20px; }
-.urst-assignments .urst-field-group label { display: block; font-weight: 600; margin-bottom: 5px; }
-.urst-assignments .urst-field-group .description { color: #666; font-style: italic; margin-bottom: 8px; display: block; }
-.urst-assignments .urst-checkbox-list { 
-    max-height: 200px; 
-    overflow-y: auto; 
-    border: 1px solid #ddd; 
-    padding: 10px; 
-    background: #fff;
-}
-.urst-assignments .urst-checkbox-list label { 
-    display: block; 
-    font-weight: normal; 
-    padding: 4px 0;
-    cursor: pointer;
-}
-.urst-assignments .urst-checkbox-list label:hover { background: #f5f5f5; }
-.urst-assignments .urst-checkbox-list input[type="checkbox"] { margin-right: 8px; }
-</style>
 
 <div class="urst-assignments">
     <div class="urst-field-group">

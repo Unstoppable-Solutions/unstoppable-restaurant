@@ -89,7 +89,7 @@ if ( empty( $categories ) || ! is_array( $categories ) ) {
                     <?php endif; ?>
                 </header>
 
-                <div class="ur-products" style="--ur-grid-columns: <?php echo esc_attr( $columns ); ?>">
+                <div class="ur-products">
                     <?php
                     foreach ( $category['products'] as $product ) :
                         // Pass menu context - comes from payload->to_array() format.

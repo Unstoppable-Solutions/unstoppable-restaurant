@@ -124,7 +124,7 @@ class MenuShortcode {
             $this->running = false;
 
             if ( current_user_can( 'manage_woocommerce' ) ) {
-                return '<div class="urst-error" style="padding: 20px; background: #fef2f2; border: 1px solid #fee2e2; color: #991b1b;">'
+                return '<div class="urst-error">'
                     . sprintf(
                         /* translators: %s: menu slug */
                         esc_html__( 'Menu "%s" not found.', 'unstoppable-restaurant' ),

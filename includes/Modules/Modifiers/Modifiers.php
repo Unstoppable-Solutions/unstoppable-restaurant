@@ -162,7 +162,7 @@ class Modifiers implements ModuleInterface {
         // Display warnings.
         echo '<div class="notice notice-warning is-dismissible">';
         echo '<p><strong>' . esc_html__( 'Modifier Flow Warnings:', 'unstoppable-restaurant' ) . '</strong></p>';
-        echo '<ul style="margin-left: 20px; list-style: disc;">';
+        echo '<ul class="urst-notice-list">';
         foreach ( $warnings as $warning ) {
             echo '<li>' . esc_html( $warning ) . '</li>';
         }

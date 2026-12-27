@@ -1,0 +1,14 @@
+/**
+ * Unstoppable Restaurant - admin menu icon (loaded on every admin screen).
+ *
+ * @package Unstoppable_Restaurant
+ */
+
+#adminmenu .toplevel_page_unstoppable-restaurant .wp-menu-image:before {
+    color: #f0b849;
+}
+
+#adminmenu .toplevel_page_unstoppable-restaurant:hover .wp-menu-image:before,
+#adminmenu .toplevel_page_unstoppable-restaurant.current .wp-menu-image:before {
+    color: #fff;
+}

@@ -54,16 +54,19 @@ final class MenuPayloadBuilder {
         // Get category IDs from menu definition.
         $category_ids = $menu->get_category_ids();
 
-        // If no categories specified, get all product categories.
+        // If no categories specified, use all product categories in the order
+        // saved on the Menu Order screen (a menu's own category list keeps its order).
         if ( empty( $category_ids ) ) {
             $all_terms = get_terms( array(
                 'taxonomy'   => 'product_cat',
                 'hide_empty' => true,
-                'fields'     => 'ids',
             ) );
 
             if ( ! is_wp_error( $all_terms ) ) {
-                $category_ids = $all_terms;
+                $category_ids = wp_list_pluck(
+                    \Unstoppable\Restaurant\Core\ProductQuery::sort_terms_by_saved_order( $all_terms ),
+                    'term_id'
+                );
             }
         }
 

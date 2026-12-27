@@ -1,0 +1,37 @@
+/**
+ * Unstoppable Restaurant - menu context line under order items.
+ *
+ * @package Unstoppable_Restaurant
+ */
+
+.urst-order-item-context {
+    margin-top: 8px;
+    padding: 8px;
+    background: #f0f9ff;
+    border: 1px solid #bae6fd;
+    border-radius: 4px;
+    font-size: 12px;
+}
+
+.urst-order-item-context__label {
+    color: #0369a1;
+}
+
+.urst-order-item-context__value {
+    color: #334155;
+}
+
+.urst-order-item-context__tag {
+    margin-left: 4px;
+    padding: 1px 6px;
+    border-radius: 3px;
+    background: #e0e7ff;
+}
+
+.urst-order-item-context__tag--section {
+    background: #dbeafe;
+}
+
+.urst-order-item-context__tag--station {
+    background: #fef3c7;
+}

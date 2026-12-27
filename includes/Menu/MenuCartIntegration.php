@@ -77,11 +77,11 @@ class MenuCartIntegration {
         add_action( 'woocommerce_new_order_item', array( $this, 'ensure_order_item_context' ), 10, 3 );
 
         // === ADMIN DISPLAY ===
-        // Display context in order admin (for debugging/verification).
+        // Show which menu, section and channel each item came from on the order screen.
         add_action( 'woocommerce_before_order_itemmeta', array( $this, 'display_context_in_admin' ), 10, 3 );
         
-        // Add order context metabox.
-        add_action( 'add_meta_boxes', array( $this, 'add_order_context_metabox' ) );
+        // Order styles for the menu context line under each item.
+        add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_order_styles' ) );
     }
 
     /**
@@ -347,24 +347,24 @@ class MenuCartIntegration {
         }
 
         ?>
-        <div class="urst-order-item-context" style="margin-top: 8px; padding: 8px; background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 4px; font-size: 12px;">
-            <strong style="color: #0369a1;">📍 Menu Context:</strong>
-            <span style="color: #334155;">
-                <?php echo esc_html( $context->get_menu_slug() ?: 'default' ); ?>
+        <div class="urst-order-item-context">
+            <strong class="urst-order-item-context__label"><?php esc_html_e( 'Menu:', 'unstoppable-restaurant' ); ?></strong>
+            <span class="urst-order-item-context__value">
+                <?php echo esc_html( $context->get_menu_slug() ? $context->get_menu_slug() : __( 'default', 'unstoppable-restaurant' ) ); ?>
                 <?php if ( $context->get_category_name() ) : ?>
-                    → <?php echo esc_html( $context->get_category_name() ); ?>
+                    &rarr; <?php echo esc_html( $context->get_category_name() ); ?>
                 <?php endif; ?>
                 <?php if ( $context->has_section() ) : ?>
-                    <span style="background: #dbeafe; padding: 1px 6px; border-radius: 3px; margin-left: 4px;">
-                        §<?php echo esc_html( $context->get_section_id() ); ?>
+                    <span class="urst-order-item-context__tag urst-order-item-context__tag--section">
+                        &sect;<?php echo esc_html( $context->get_section_id() ); ?>
                     </span>
                 <?php endif; ?>
                 <?php if ( $context->has_station_hint() ) : ?>
-                    <span style="background: #fef3c7; padding: 1px 6px; border-radius: 3px; margin-left: 4px;">
+                    <span class="urst-order-item-context__tag urst-order-item-context__tag--station">
                         <?php echo esc_html( strtoupper( $context->get_station_hint() ) ); ?>
                     </span>
                 <?php endif; ?>
-                <span style="background: #e0e7ff; padding: 1px 6px; border-radius: 3px; margin-left: 4px;">
+                <span class="urst-order-item-context__tag urst-order-item-context__tag--channel">
                     <?php echo esc_html( strtoupper( $context->get_channel() ) ); ?>
                 </span>
             </span>
@@ -373,76 +373,26 @@ class MenuCartIntegration {
     }
     
     /**
-     * Add order context metabox (7.4.7 Admin Inspector).
-     */
-    public function add_order_context_metabox() {
-        $screen = wc_get_container()->get( \Automattic\WooCommerce\Internal\DataStores\Orders\CustomOrdersTableController::class )->custom_orders_table_usage_is_enabled()
-            ? wc_get_page_screen_id( 'shop-order' )
-            : 'shop_order';
-            
-        add_meta_box(
-            'urst-order-context',
-            __( '📍 Menu Context', 'unstoppable-restaurant' ),
-            array( $this, 'render_order_context_metabox' ),
-            $screen,
-            'side',
-            'default'
-        );
-    }
-    
-    /**
-     * Render order context metabox.
+     * Load the small stylesheet for the menu context line on order screens.
      *
-     * @param \WP_Post|\WC_Order $post_or_order Post or order object.
+     * @param string $hook Current admin page.
      */
-    public function render_order_context_metabox( $post_or_order ) {
-        $order = $post_or_order instanceof \WC_Order ? $post_or_order : wc_get_order( $post_or_order->ID );
-        
-        if ( ! $order ) {
-            echo '<p>No order found.</p>';
+    public function enqueue_order_styles( $hook ) {
+        $screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+        if ( ! $screen ) {
             return;
         }
-        
-        // Get order-level context.
-        $order_context = $order->get_meta( '_urst_order_context', true );
-        
-        echo '<div style="font-size: 12px;">';
-        
-        if ( $order_context ) {
-            echo '<strong>Order Summary:</strong><br>';
-            echo '<code style="display: block; background: #f5f5f5; padding: 8px; margin: 4px 0; font-size: 11px; overflow-x: auto;">';
-            echo esc_html( wp_json_encode( $order_context, JSON_PRETTY_PRINT ) );
-            echo '</code>';
-        } else {
-            echo '<p style="color: #666;">No order context found.</p>';
+        $order_screens = array( 'shop_order', 'woocommerce_page_wc-orders' );
+        if ( ! in_array( $screen->id, $order_screens, true ) ) {
+            return;
         }
-        
-        // Show first 2 item contexts.
-        $items = $order->get_items();
-        $count = 0;
-        
-        echo '<strong style="margin-top: 10px; display: block;">Item Contexts:</strong>';
-        
-        foreach ( $items as $item ) {
-            if ( $count >= 2 ) {
-                echo '<p style="color: #666; font-style: italic;">+ ' . ( count( $items ) - 2 ) . ' more items...</p>';
-                break;
-            }
-            
-            $context = $item->get_meta( '_urst_context', true );
-            if ( $context ) {
-                echo '<div style="margin: 4px 0;">';
-                echo '<small>' . esc_html( $item->get_name() ) . ':</small><br>';
-                echo '<code style="display: block; background: #f5f5f5; padding: 4px; font-size: 10px; overflow-x: auto;">';
-                echo esc_html( wp_json_encode( $context ) );
-                echo '</code>';
-                echo '</div>';
-            }
-            
-            $count++;
-        }
-        
-        echo '</div>';
+        unset( $hook );
+        wp_enqueue_style(
+            'urst-admin-order',
+            URST_PLUGIN_URL . 'assets/css/admin-order.css',
+            array(),
+            URST_VERSION
+        );
     }
 
     /**

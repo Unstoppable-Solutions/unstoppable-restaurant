@@ -60,12 +60,11 @@ class Assets {
             $disable_js = true;
         }
         
-        $suffix = defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ? '' : '.min';
 
         // Design system CSS - always load (lightweight).
         wp_enqueue_style(
             'urst-design-system',
-            URST_PLUGIN_URL . 'assets/css/design-system' . $suffix . '.css',
+            URST_PLUGIN_URL . 'assets/css/design-system.css',
             array(),
             URST_VERSION
         );
@@ -73,7 +72,7 @@ class Assets {
         // Frontend CSS - always load.
         wp_enqueue_style(
             'urst-frontend',
-            URST_PLUGIN_URL . 'assets/css/frontend' . $suffix . '.css',
+            URST_PLUGIN_URL . 'assets/css/frontend.css',
             array( 'urst-design-system' ),
             URST_VERSION
         );
@@ -86,7 +85,7 @@ class Assets {
         // Frontend JS - only register, will be enqueued when needed.
         wp_register_script(
             'urst-frontend',
-            URST_PLUGIN_URL . 'assets/js/frontend' . $suffix . '.js',
+            URST_PLUGIN_URL . 'assets/js/frontend.js',
             array( 'jquery' ),
             URST_VERSION,
             true
@@ -103,7 +102,7 @@ class Assets {
         wp_enqueue_script( 'urst-frontend' );
 
         // Layout scripts: registered here, enqueued by each layout template so
-        // they load only where that layout is used. Small, so no .min twins.
+        // they load only where that layout is used.
         foreach ( array( 'classic', 'tabs', 'minimal' ) as $layout ) {
             wp_register_script(
                 'urst-layout-' . $layout,
@@ -121,11 +120,10 @@ class Assets {
      * @param string $hook Current admin page hook.
      */
     public function enqueue_admin_assets( $hook ) {
-        if ( ! $this->is_plugin_admin_page( $hook ) ) {
+        unset( $hook );
+        if ( ! self::is_plugin_screen() ) {
             return;
         }
-
-        $suffix = defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ? '' : '.min';
 
         // Admin CSS.
         wp_enqueue_style(
@@ -138,7 +136,7 @@ class Assets {
         // Admin JS.
         wp_enqueue_script(
             'urst-admin',
-            URST_PLUGIN_URL . 'assets/js/admin' . $suffix . '.js',
+            URST_PLUGIN_URL . 'assets/js/admin.js',
             array( 'jquery', 'jquery-ui-sortable' ),
             URST_VERSION,
             true
@@ -158,64 +156,47 @@ class Assets {
                     'saving'        => __( 'Saving...', 'unstoppable-restaurant' ),
                     'saved'         => __( 'Saved!', 'unstoppable-restaurant' ),
                     'error'         => __( 'An error occurred.', 'unstoppable-restaurant' ),
+                    'groupTitle'    => __( 'Group title (e.g., Choose your size)', 'unstoppable-restaurant' ),
+                    'removeGroup'   => __( 'Remove group', 'unstoppable-restaurant' ),
+                    'removeGroupConfirm' => __( 'Remove this modifier group?', 'unstoppable-restaurant' ),
+                    'single'        => __( 'Single selection (radio)', 'unstoppable-restaurant' ),
+                    'multiple'      => __( 'Multiple selection (checkbox)', 'unstoppable-restaurant' ),
+                    'required'      => __( 'Required', 'unstoppable-restaurant' ),
+                    'min'           => __( 'Min:', 'unstoppable-restaurant' ),
+                    'max'           => __( 'Max:', 'unstoppable-restaurant' ),
+                    'optionLabel'   => __( 'Option Label', 'unstoppable-restaurant' ),
+                    'price'         => __( 'Price +/-', 'unstoppable-restaurant' ),
+                    'kitchenLabel'  => __( 'Kitchen Label', 'unstoppable-restaurant' ),
+                    'isDefault'     => __( 'Default', 'unstoppable-restaurant' ),
+                    'addOption'     => __( '+ Add Option', 'unstoppable-restaurant' ),
+                    'optionName'    => __( 'Option name', 'unstoppable-restaurant' ),
+                    'shortText'     => __( 'Short text', 'unstoppable-restaurant' ),
+                    'remove'        => __( 'Remove', 'unstoppable-restaurant' ),
+                    'oneService'    => __( 'At least one service type must be enabled.', 'unstoppable-restaurant' ),
                 ),
             )
         );
     }
 
     /**
-     * Check if current page is a plugin admin page.
+     * Is the current admin screen one of this plugin's own screens?
      *
-     * @param string $hook Current admin page hook.
+     * Our pages (matched by page slug, since hook names change with the menu
+     * title's translation) and the list and edit screens of our post types.
+     * Used for assets and for notices, which appear on our screens only.
+     *
      * @return bool
      */
-    private function is_plugin_admin_page( $hook ) {
-        // Our own screens, matched by page slug (hook names change with the menu
-        // title's translation).
+    public static function is_plugin_screen() {
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Reading the current admin page slug only.
         $page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
         if ( 'unstoppable-restaurant' === $page || 0 === strpos( $page, 'urst-' ) ) {
             return true;
         }
 
-        // Edit screens for our post types (menus, modifier flows).
-        if ( in_array( $hook, array( 'edit.php', 'post.php', 'post-new.php' ), true ) ) {
-            return $this->is_our_post_type();
-        }
-
-        return false;
-    }
-
-    /**
-     * Check if current screen is one of our post types.
-     *
-     * @return bool
-     */
-    private function is_our_post_type() {
-        // Our custom post types.
-        $our_post_types = array( 'ur_modifier_flow', 'urst_menu' );
-
-        // Check via $_GET for edit.php and post-new.php.
-        // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-        if ( isset( $_GET['post_type'] ) ) {
-            // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-            $post_type = sanitize_key( $_GET['post_type'] );
-            return in_array( $post_type, $our_post_types, true );
-        }
-
-        // Check via $_GET['post'] for post.php (editing existing).
-        // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-        if ( isset( $_GET['post'] ) ) {
-            // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-            $post_id = absint( $_GET['post'] );
-            $post_type = get_post_type( $post_id );
-            return in_array( $post_type, $our_post_types, true );
-        }
-
-        // Check via global $post.
-        global $post;
-        if ( $post && in_array( $post->post_type, $our_post_types, true ) ) {
-            return true;
+        $screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+        if ( $screen && in_array( $screen->base, array( 'edit', 'post' ), true ) ) {
+            return in_array( $screen->post_type, array( 'ur_modifier_flow', 'urst_menu' ), true );
         }
 
         return false;
@@ -240,6 +221,8 @@ class Assets {
             'i18n'     => array(
                 // Cart messages.
                 'addToCart'         => __( 'Added!', 'unstoppable-restaurant' ),
+                /* translators: 1: current step number, 2: total number of steps */
+                'stepOf'            => __( 'Step %1$d of %2$d', 'unstoppable-restaurant' ),
                 'addToOrder'        => __( 'Add to Order', 'unstoppable-restaurant' ),
                 'viewCart'          => __( 'View Order', 'unstoppable-restaurant' ),
                 'checkout'          => __( 'Checkout', 'unstoppable-restaurant' ),

@@ -264,7 +264,7 @@ class Settings {
                                 <?php if ( ! empty( $categories ) ) : ?>
                                 <div class="urst-section">
                                     <h3 class="urst-section-title"><?php esc_html_e( 'Categories to Display', 'unstoppable-restaurant' ); ?></h3>
-                                    <p class="urst-help-text" style="margin-bottom: 12px;">
+                                    <p class="urst-help-text urst-help-text--spaced">
                                         <span class="dashicons dashicons-info-outline"></span>
                                         <?php esc_html_e( 'Leave all unchecked to show all categories.', 'unstoppable-restaurant' ); ?>
                                     </p>
@@ -373,10 +373,6 @@ class Settings {
                             <div class="urst-shortcode-box">
                                 <code class="urst-shortcode">[unstoppable_menu]</code>
                             </div>
-                            <p class="urst-help-text">
-                                <span class="dashicons dashicons-editor-table"></span>
-                                <?php esc_html_e( 'Or use the "Unstoppable Menu" block in the block editor.', 'unstoppable-restaurant' ); ?>
-                            </p>
                         </div>
                     </div>
 
@@ -392,39 +388,11 @@ class Settings {
                         </a>
                     </div>
 
-                    <?php if ( ! defined( 'URST_PRO_VERSION' ) ) : ?>
-                    <!-- Pro Upsell Card -->
-                    <div class="urst-info-card urst-card--pro">
-                        <h3>
-                            <span class="dashicons dashicons-star-filled"></span>
-                            <?php esc_html_e( 'Upgrade to Pro', 'unstoppable-restaurant' ); ?>
-                        </h3>
-                        <p><?php esc_html_e( 'Unlock powerful features for your restaurant:', 'unstoppable-restaurant' ); ?></p>
-                        <ul>
-                            <li><?php esc_html_e( 'Auto-print to kitchen', 'unstoppable-restaurant' ); ?></li>
-                            <li><?php esc_html_e( 'Multi-location support', 'unstoppable-restaurant' ); ?></li>
-                            <li><?php esc_html_e( 'Advanced scheduling', 'unstoppable-restaurant' ); ?></li>
-                            <li><?php esc_html_e( 'Priority support', 'unstoppable-restaurant' ); ?></li>
-                        </ul>
-                        <a href="https://unstoppablesolutions.app/plugins/unstoppable-restaurant-pro" target="_blank" class="button">
-                            <?php esc_html_e( 'Get Pro Version', 'unstoppable-restaurant' ); ?>
-                        </a>
-                    </div>
-                    <?php endif; ?>
 
                 </div>
             </div>
         </div>
 
-        <script>
-        (function($) {
-            // Update layout card selection
-            $('.urst-layout-card input[type="radio"]').on('change', function() {
-                $('.urst-layout-card').removeClass('is-selected');
-                $(this).closest('.urst-layout-card').addClass('is-selected');
-            });
-        })(jQuery);
-        </script>
         <?php
     }
 }

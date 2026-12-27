@@ -5,7 +5,11 @@
 (function($) {
     'use strict';
 
-    const config = window.urAdminConfig || {};
+    const config = window.urstAdminConfig || {};
+    const i18n = config.i18n || {};
+    const esc = (s) => String(s === undefined || s === null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
 
     /**
      * Modifier Groups Editor
@@ -21,7 +25,6 @@
             this.$container = $('#urst-modifier-editor');
             if (!this.$container.length) return;
 
-            console.log('[URST] ModifierEditor initializing...');
 
             this.$groupsContainer = $('#urst-modifier-groups');
             this.$jsonInput = $('#urst-groups-json');
@@ -29,7 +32,6 @@
             // Load existing groups
             try {
                 this.groups = JSON.parse(this.$jsonInput.val() || '[]');
-                console.log('[URST] Loaded groups:', this.groups);
             } catch (e) {
                 console.error('[URST] Failed to parse groups JSON:', e);
                 this.groups = [];
@@ -37,7 +39,6 @@
 
             this.render();
             this.bindEvents();
-            console.log('[URST] ModifierEditor ready');
         },
 
         bindEvents() {
@@ -59,7 +60,7 @@
             this.$groupsContainer.on('change', '[data-field="type"]', (e) => {
                 const $group = $(e.currentTarget).closest('.urst-modifier-group');
                 const type = e.currentTarget.value;
-                $group.find('.urst-modifier-group__minmax').toggle(type === 'multiple');
+                $group.find('.urst-modifier-group__minmax').prop('hidden', type !== 'multiple');
             });
 
             // Add option
@@ -130,33 +131,33 @@
                         <input 
                             type="text" 
                             class="urst-modifier-group__title" 
-                            placeholder="Group title (e.g., Choose your size)"
+                            placeholder="${esc(i18n.groupTitle)}"
                             value="${this.escapeHtml(group.label || '')}"
                             data-field="label"
                         />
-                        <button type="button" class="urst-modifier-group__remove" title="Remove group">
+                        <button type="button" class="urst-modifier-group__remove" title="${esc(i18n.removeGroup)}">
                             <span class="dashicons dashicons-trash"></span>
                         </button>
                     </div>
                     <div class="urst-modifier-group__settings">
                         <label>
                             <select data-field="type">
-                                <option value="single" ${group.type === 'single' ? 'selected' : ''}>Single selection (radio)</option>
-                                <option value="multiple" ${group.type === 'multiple' ? 'selected' : ''}>Multiple selection (checkbox)</option>
+                                <option value="single" ${group.type === 'single' ? 'selected' : ''}>${esc(i18n.single)}</option>
+                                <option value="multiple" ${group.type === 'multiple' ? 'selected' : ''}>${esc(i18n.multiple)}</option>
                             </select>
                         </label>
                         <label class="urst-checkbox-label">
                             <input type="checkbox" data-field="required" ${group.required ? 'checked' : ''} />
-                            Required
+                            ${esc(i18n.required)}
                         </label>
-                        <div class="urst-modifier-group__minmax" ${!isMultiple ? 'style="display:none"' : ''}>
+                        <div class="urst-modifier-group__minmax" ${!isMultiple ? 'hidden' : ''}>
                             <label>
-                                Min:
-                                <input type="number" min="0" max="99" data-field="min_select" value="${group.min_select || 0}" style="width:60px" />
+                                ${esc(i18n.min)}
+                                <input type="number" min="0" max="99" data-field="min_select" value="${parseInt(group.min_select, 10) || 0}" class="urst-input-narrow" />
                             </label>
                             <label>
-                                Max:
-                                <input type="number" min="0" max="99" data-field="max_select" value="${group.max_select || 0}" style="width:60px" />
+                                ${esc(i18n.max)}
+                                <input type="number" min="0" max="99" data-field="max_select" value="${parseInt(group.max_select, 10) || 0}" class="urst-input-narrow" />
                             </label>
                         </div>
                     </div>
@@ -164,19 +165,19 @@
                         <table class="widefat">
                             <thead>
                                 <tr>
-                                    <th style="width:30px"></th>
-                                    <th>Option Label</th>
-                                    <th style="width:100px">Price +/-</th>
-                                    <th style="width:120px">Kitchen Label</th>
-                                    <th style="width:60px">Default</th>
-                                    <th style="width:40px"></th>
+                                    <th class="urst-col-drag"></th>
+                                    <th>${esc(i18n.optionLabel)}</th>
+                                    <th class="urst-col-price">${esc(i18n.price)}</th>
+                                    <th class="urst-col-kitchen">${esc(i18n.kitchenLabel)}</th>
+                                    <th class="urst-col-default">${esc(i18n.isDefault)}</th>
+                                    <th class="urst-col-remove"></th>
                                 </tr>
                             </thead>
                             <tbody class="urst-options-list">
                                 ${optionsHtml}
                             </tbody>
                         </table>
-                        <button type="button" class="button urst-add-option">+ Add Option</button>
+                        <button type="button" class="button urst-add-option">${esc(i18n.addOption)}</button>
                     </div>
                 </div>
             `;
@@ -189,19 +190,19 @@
                         <span class="dashicons dashicons-menu"></span>
                     </td>
                     <td>
-                        <input type="text" data-field="label" value="${this.escapeHtml(option.label || '')}" placeholder="Option name" />
+                        <input type="text" data-field="label" value="${this.escapeHtml(option.label || '')}" placeholder="${esc(i18n.optionName)}" />
                     </td>
                     <td>
-                        <input type="number" step="0.01" data-field="price" value="${option.price || 0}" />
+                        <input type="number" step="0.01" data-field="price" value="${parseFloat(option.price) || 0}" />
                     </td>
                     <td>
-                        <input type="text" data-field="kitchen_label" value="${this.escapeHtml(option.kitchen_label || '')}" placeholder="Short text" />
+                        <input type="text" data-field="kitchen_label" value="${this.escapeHtml(option.kitchen_label || '')}" placeholder="${esc(i18n.shortText)}" />
                     </td>
-                    <td style="text-align:center">
+                    <td class="urst-col-default">
                         <input type="checkbox" data-field="is_default" ${option.is_default ? 'checked' : ''} />
                     </td>
                     <td>
-                        <button type="button" class="button-link urst-remove-option" title="Remove">
+                        <button type="button" class="button-link urst-remove-option" title="${esc(i18n.remove)}">
                             <span class="dashicons dashicons-no-alt"></span>
                         </button>
                     </td>
@@ -210,7 +211,6 @@
         },
 
         addGroup() {
-            console.log('[URST] addGroup() called');
             const newGroup = {
                 id: 'grp_' + Date.now(),
                 label: '',
@@ -223,9 +223,7 @@
             };
 
             this.groups.push(newGroup);
-            console.log('[URST] Groups after push:', this.groups);
             this.render();
-            console.log('[URST] Rendered');
             this.updateJSON();
 
             // Focus the new group's title input
@@ -233,7 +231,7 @@
         },
 
         removeGroup(index) {
-            if (!confirm('Remove this modifier group?')) return;
+            if (!confirm(i18n.removeGroupConfirm)) return;
             this.groups.splice(index, 1);
             this.render();
             this.updateJSON();
@@ -301,7 +299,6 @@
         updateJSON() {
             const json = JSON.stringify(this.groups);
             this.$jsonInput.val(json);
-            console.log('[URST] Updated JSON:', json);
         },
 
         initSortable() {
@@ -386,7 +383,7 @@
                 const checked = $('input[name="ur_settings[service_types][]"]:checked');
                 if (checked.length === 0) {
                     $(this).prop('checked', true);
-                    alert('At least one service type must be enabled.');
+                    alert(i18n.oneService);
                 }
             });
         }
@@ -405,6 +402,12 @@
         if ($('.ur-settings').length) {
             SettingsPage.init();
         }
+
+        // Appearance: highlight the chosen layout card.
+        $(document).on('change', '.urst-layout-card input[type="radio"]', function() {
+            $('.urst-layout-card').removeClass('is-selected');
+            $(this).closest('.urst-layout-card').addClass('is-selected');
+        });
 
         // Days Picker - toggle selected class (for browsers without :has() support)
         $(document).on('change', '.urst-day-option input[type="checkbox"]', function() {

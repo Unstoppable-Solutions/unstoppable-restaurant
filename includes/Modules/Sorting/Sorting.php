@@ -84,8 +84,25 @@ class Sorting implements ModuleInterface {
             return;
         }
 
-        // jQuery UI Sortable is required for drag-drop functionality.
-        wp_enqueue_script( 'jquery-ui-sortable' );
+        wp_enqueue_script(
+            'urst-admin-sorting',
+            URST_PLUGIN_URL . 'assets/js/admin-sorting.js',
+            array( 'jquery', 'jquery-ui-sortable' ),
+            URST_VERSION,
+            true
+        );
+
+        wp_localize_script(
+            'urst-admin-sorting',
+            'urstSortingConfig',
+            array(
+                'ajaxUrl' => admin_url( 'admin-ajax.php' ),
+                'nonce'   => wp_create_nonce( 'urst_admin_nonce' ),
+                'i18n'    => array(
+                    'loading' => __( 'Loading...', 'unstoppable-restaurant' ),
+                ),
+            )
+        );
     }
 
     /**
@@ -106,28 +123,23 @@ class Sorting implements ModuleInterface {
      * Render admin page.
      */
     public function render_admin_page() {
-        // Get categories.
-        $categories = get_terms( array(
-            'taxonomy'   => 'product_cat',
-            'hide_empty' => false,
-            'orderby'    => 'meta_value_num',
-            'meta_key'   => '_urst_order',
-            'order'      => 'ASC',
-        ) );
+        // All categories. Ordering by the meta key in the query would drop every
+        // category that has no saved order yet (all of them on a new store).
+        $categories = get_terms(
+            array(
+                'taxonomy'   => 'product_cat',
+                'hide_empty' => false,
+                'orderby'    => 'name',
+                'order'      => 'ASC',
+            )
+        );
 
-        // Fall back to default ordering if no custom order.
         if ( is_wp_error( $categories ) ) {
             $categories = array();
         }
 
-        // Re-sort by custom order.
-        usort( $categories, function( $a, $b ) {
-            $order_a = get_term_meta( $a->term_id, '_urst_order', true );
-            $order_b = get_term_meta( $b->term_id, '_urst_order', true );
-            $order_a = $order_a !== '' ? (int) $order_a : 999;
-            $order_b = $order_b !== '' ? (int) $order_b : 999;
-            return $order_a - $order_b;
-        } );
+        // Saved order first; categories never ordered keep name order at the end.
+        $categories = \Unstoppable\Restaurant\Core\ProductQuery::sort_terms_by_saved_order( $categories );
 
         include __DIR__ . '/views/admin-sorting.php';
     }

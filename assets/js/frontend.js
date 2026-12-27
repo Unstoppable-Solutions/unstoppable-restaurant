@@ -1130,7 +1130,9 @@ console.log('[URST] Frontend JS file loaded');
             }
 
             if (progressText) {
-                progressText.textContent = `Step ${this.currentStep + 1} of ${this.totalSteps}`;
+                progressText.textContent = (config.i18n.stepOf || 'Step %1$d of %2$d')
+                    .replace('%1$d', this.currentStep + 1)
+                    .replace('%2$d', this.totalSteps);
             }
 
             // Update navigation buttons

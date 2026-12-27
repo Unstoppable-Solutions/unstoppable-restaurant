@@ -74,7 +74,6 @@ if ( empty( $categories ) || ! is_array( $categories ) ) {
                 role="tabpanel"
                 aria-labelledby="tab-<?php echo esc_attr( $category['slug'] ); ?>"
                 data-category-id="<?php echo esc_attr( $category['id'] ); ?>"
-                style="display: block !important; visibility: visible !important; opacity: 1 !important;"
             >
                 <header class="ur-category__header">
                     <h2 class="ur-category__title"><?php echo esc_html( $category['name'] ); ?></h2>
@@ -83,7 +82,7 @@ if ( empty( $categories ) || ! is_array( $categories ) ) {
                     <?php endif; ?>
                 </header>
 
-                <div class="ur-products" style="--ur-grid-columns: <?php echo esc_attr( $columns ); ?>; display: grid !important; visibility: visible !important;">
+                <div class="ur-products">
                     <?php
                     foreach ( $category['products'] as $product ) :
                         // Pass menu context - comes from payload->to_array() format.

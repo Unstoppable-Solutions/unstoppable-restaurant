@@ -103,15 +103,8 @@ class HealthCheck {
      * @return bool
      */
     private function is_relevant_page() {
-        $screen = get_current_screen();
-        if ( ! $screen ) {
-            return false;
-        }
-
-        // Only on dashboard and plugin pages.
-        return 'dashboard' === $screen->id
-            || strpos( $screen->id, 'unstoppable-restaurant' ) !== false
-            || strpos( $screen->id, 'urst' ) !== false;
+        // Notices appear on the plugin's own screens and nowhere else.
+        return \Unstoppable\Restaurant\Core\Assets::is_plugin_screen();
     }
 
     /**
@@ -343,7 +336,7 @@ class HealthCheck {
                 <strong><?php esc_html_e( 'Unstoppable Restaurant', 'unstoppable-restaurant' ); ?></strong> —
                 <?php echo esc_html( $issue['message'] ); ?>
                 <?php if ( ! empty( $issue['action'] ) && ! empty( $issue['action_label'] ) ) : ?>
-                    <a href="<?php echo esc_url( $issue['action'] ); ?>" class="button button-small" style="margin-left: 10px;">
+                    <a href="<?php echo esc_url( $issue['action'] ); ?>" class="button button-small urst-ml-10">
                         <?php echo esc_html( $issue['action_label'] ); ?>
                     </a>
                 <?php endif; ?>

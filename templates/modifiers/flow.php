@@ -45,7 +45,6 @@ $flow_json = wp_json_encode( array(
                 <div 
                     class="ur-modifier-flow__progress-fill" 
                     data-ur-progress-fill
-                    style="width: <?php echo esc_attr( ( 1 / $total_steps ) * 100 ); ?>%"
                 ></div>
             </div>
             <span class="ur-modifier-flow__progress-text" data-ur-progress-text>

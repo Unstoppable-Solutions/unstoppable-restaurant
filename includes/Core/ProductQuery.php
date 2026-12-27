@@ -364,6 +364,31 @@ class ProductQuery {
     }
 
     /**
+     * Sort product category terms by the order saved on the Menu Order screen.
+     *
+     * Categories with a saved position come first; the rest follow by name.
+     *
+     * @param \WP_Term[] $terms Terms (term meta is primed by get_terms()).
+     * @return \WP_Term[]
+     */
+    public static function sort_terms_by_saved_order( array $terms ) {
+        usort(
+            $terms,
+            function ( $a, $b ) {
+                $order_a = get_term_meta( $a->term_id, '_urst_order', true );
+                $order_b = get_term_meta( $b->term_id, '_urst_order', true );
+                $order_a = '' !== $order_a ? (int) $order_a : PHP_INT_MAX;
+                $order_b = '' !== $order_b ? (int) $order_b : PHP_INT_MAX;
+                if ( $order_a === $order_b ) {
+                    return strnatcasecmp( $a->name, $b->name );
+                }
+                return $order_a < $order_b ? -1 : 1;
+            }
+        );
+        return $terms;
+    }
+
+    /**
      * Get all product categories.
      *
      * @param bool $hide_empty Only return categories with products.

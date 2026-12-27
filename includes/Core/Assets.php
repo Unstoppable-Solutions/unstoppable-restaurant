@@ -101,6 +101,18 @@ class Assets {
         
         // Enqueue immediately - we need it for cart functionality.
         wp_enqueue_script( 'urst-frontend' );
+
+        // Layout scripts: registered here, enqueued by each layout template so
+        // they load only where that layout is used. Small, so no .min twins.
+        foreach ( array( 'classic', 'tabs', 'minimal' ) as $layout ) {
+            wp_register_script(
+                'urst-layout-' . $layout,
+                URST_PLUGIN_URL . 'assets/js/layouts/' . $layout . '.js',
+                array( 'urst-frontend' ),
+                URST_VERSION,
+                true
+            );
+        }
     }
 
     /**

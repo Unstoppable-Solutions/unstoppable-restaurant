@@ -3,7 +3,7 @@
  * Plugin Name: Unstoppable Restaurant for WooCommerce
  * Plugin URI: https://unstoppablesolutions.app/plugins/unstoppable-restaurant
  * Description: A next-generation WooCommerce restaurant and food ordering platform with premium layouts and conversational modifiers.
- * Version: 2.18.20
+ * Version: 2.18.21
  * Author: Unstoppable Solutions
  * Author URI: https://unstoppablesolutions.app
  * License: GPL-2.0-or-later
@@ -30,7 +30,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * 
  * Using URST_ prefix (Unstoppable ReSTaurant) - 4+ characters, unique.
  */
-define( 'URST_VERSION', '2.18.20' );
+define( 'URST_VERSION', '2.18.21' );
 define( 'URST_PLUGIN_FILE', __FILE__ );
 define( 'URST_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'URST_PLUGIN_URL', plugin_dir_url( __FILE__ ) );

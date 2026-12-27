@@ -348,7 +348,7 @@ if ( empty( $categories ) || ! is_array( $categories ) ) {
                                     type="button"
                                     class="urm-select-btn"
                                     <?php echo $out_of_stock ? 'disabled' : ''; ?>
-                                    onclick="urmSelectProduct(<?php echo esc_attr( $product['id'] ); ?>)"
+                                    onclick="urmSelectProduct(<?php echo esc_attr( $product['id'] ); ?>, this)"
                                 >
                                     <?php echo $out_of_stock ? esc_html__( 'Sold Out', 'unstoppable-restaurant' ) : esc_html__( 'Select', 'unstoppable-restaurant' ); ?>
                                 </button>
@@ -362,78 +362,4 @@ if ( empty( $categories ) || ! is_array( $categories ) ) {
     
 </div>
 
-<script>
-(function() {
-    // Tab switching
-    document.querySelectorAll('.urm-sidebar-btn').forEach(function(btn) {
-        btn.addEventListener('click', function() {
-            var target = this.getAttribute('data-target');
-            
-            // Update sidebar buttons
-            document.querySelectorAll('.urm-sidebar-btn').forEach(function(b) { 
-                b.classList.remove('active'); 
-            });
-            this.classList.add('active');
-            
-            // Update panels
-            document.querySelectorAll('.urm-panel').forEach(function(p) { 
-                p.classList.remove('active'); 
-            });
-            document.getElementById('panel-' + target).classList.add('active');
-            
-            // Scroll to top of main area on mobile
-            if (window.innerWidth < 768) {
-                document.querySelector('.urm-main').scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }
-        });
-    });
-    
-    // Select product - add to cart with menu context
-    window.urmSelectProduct = function(productId) {
-        var btn = event.target;
-        var productEl = btn.closest('.urm-product');
-        var originalText = btn.textContent;
-        btn.disabled = true;
-        btn.textContent = 'Adding...';
-        
-        var formData = new FormData();
-        formData.append('action', 'woocommerce_ajax_add_to_cart');
-        formData.append('product_id', productId);
-        formData.append('quantity', 1);
-        
-        // Pass menu context from data attributes
-        if (productEl) {
-            if (productEl.dataset.menuId) formData.append('urst_menu_id', productEl.dataset.menuId);
-            if (productEl.dataset.menuSlug) formData.append('urst_menu_slug', productEl.dataset.menuSlug);
-            if (productEl.dataset.categoryId) formData.append('urst_category_id', productEl.dataset.categoryId);
-            if (productEl.dataset.categoryName) formData.append('urst_category_name', productEl.dataset.categoryName);
-        }
-        
-        fetch('<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>', {
-            method: 'POST',
-            body: formData,
-            credentials: 'same-origin'
-        })
-        .then(function(response) { return response.json(); })
-        .then(function(data) {
-            btn.textContent = 'Added ✓';
-            setTimeout(function() {
-                btn.disabled = false;
-                btn.textContent = originalText;
-            }, 2000);
-            
-            // Refresh cart fragments
-            if (typeof jQuery !== 'undefined') {
-                jQuery(document.body).trigger('wc_fragment_refresh');
-            }
-        })
-        .catch(function(err) {
-            btn.textContent = 'Error';
-            setTimeout(function() {
-                btn.disabled = false;
-                btn.textContent = originalText;
-            }, 2000);
-        });
-    };
-})();
-</script>
+<?php wp_enqueue_script( 'urst-layout-minimal' ); ?>

@@ -333,11 +333,23 @@ class Modifiers implements ModuleInterface {
             $cart_data->enrich_from_product( $cart_item['product_id'] );
         }
 
-        $kitchen_output = $cart_data->get_kitchen_output();
+        // Customer-facing labels here; kitchen labels are for tickets.
+        $lines = array();
+        foreach ( $cart_data->groups as $group ) {
+            foreach ( (array) ( $group['options'] ?? array() ) as $option ) {
+                $text = ! empty( $option['label'] ) ? $option['label'] : ( $option['kitchen_label'] ?? '' );
+                if ( '' !== $text ) {
+                    $lines[] = $text;
+                }
+            }
+        }
+        if ( '' !== $cart_data->special_instructions ) {
+            $lines[] = __( 'Note:', 'unstoppable-restaurant' ) . ' ' . $cart_data->special_instructions;
+        }
 
-        if ( ! empty( $kitchen_output ) ) {
+        if ( ! empty( $lines ) ) {
             echo '<div class="ur-cart-item__modifier-list">';
-            foreach ( $kitchen_output as $line ) {
+            foreach ( $lines as $line ) {
                 echo '<span class="ur-cart-item__modifier">• ' . esc_html( $line ) . '</span>';
             }
             echo '</div>';
@@ -375,6 +387,13 @@ class Modifiers implements ModuleInterface {
             $kitchen_output = $cart_data->get_kitchen_output();
             if ( ! empty( $kitchen_output ) ) {
                 $item->add_meta_data( '_ur_kitchen_text', implode( "\n", $kitchen_output ), true );
+            }
+
+            // Visible meta, one line per group, so the choices show on the
+            // order screen, the customer's confirmation page and emails.
+            foreach ( $cart_data->get_display_summary() as $line ) {
+                $value = html_entity_decode( wp_strip_all_tags( $line['value'] ), ENT_QUOTES, get_bloginfo( 'charset' ) );
+                $item->add_meta_data( sanitize_text_field( $line['key'] ), sanitize_text_field( $value ), false );
             }
         }
 

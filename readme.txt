@@ -4,7 +4,7 @@ Donate link: https://unstoppablesolutions.app/donate
 Tags: woocommerce, restaurant, food-ordering, menu, pickup
 Requires at least: 5.8
 Tested up to: 7.1
-Stable tag: 2.18.20
+Stable tag: 2.18.21
 Requires PHP: 7.4
 WC requires at least: 7.0
 WC tested up to: 9.5
@@ -88,6 +88,16 @@ Yes! The plugin works with both the classic checkout and the new block-based che
 6. Settings page
 
 == Changelog ==
+
+= 2.18.21 =
+* FIXED: Cart froze for 30 seconds after adding an item (quantity and remove did nothing, the options popup didn't close)
+* FIXED: Modifier choices never reached the cart or the order; the server now rebuilds them and their prices from the product's modifier flow
+* FIXED: Required options could be skipped with the + button; products with options now open the options popup, and the server rejects incomplete choices
+* FIXED: Tapping a checkbox option (e.g. toppings) in the options popup didn't select it
+* FIXED: Minimal layout could not add to cart on standard WooCommerce sites
+* FIXED: Modern Tabs navigation script was broken by WordPress content filters; layout scripts now load as files
+* IMPROVED: Chosen options show on the order screen, the order confirmation page and emails
+* IMPROVED: Cart drawer shows customer option labels instead of kitchen labels
 
 = 2.18.20 =
 * FIXED: frontend.min.js was out of sync with frontend.js, so cart fixes never reached live sites

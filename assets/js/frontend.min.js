@@ -381,9 +381,17 @@ console.log('[URST] Frontend JS file loaded');
                 requestData.menu_context = JSON.stringify(cartItemData.menu_context);
             }
             
-            // Add modifiers if present
-            if (cartItemData.modifiers) {
-                requestData.modifiers = JSON.stringify(cartItemData.modifiers);
+            // Modifier selections and special instructions. The server rebuilds
+            // labels and prices from the product's flow; only option IDs count.
+            const itemData = {};
+            if (cartItemData.ur_modifiers) {
+                itemData.ur_modifiers = cartItemData.ur_modifiers;
+            }
+            if (cartItemData.ur_special_instructions) {
+                itemData.ur_special_instructions = cartItemData.ur_special_instructions;
+            }
+            if (Object.keys(itemData).length > 0) {
+                requestData.cart_item_data = itemData;
             }
 
             console.log('[URST Cart] Sending request:', requestData);
@@ -403,10 +411,22 @@ console.log('[URST] Frontend JS file loaded');
 
                         this.showNotification(response.data.message || config.i18n.addToCart, 'success');
 
-                        // Trigger WooCommerce and custom events
-                        $(document.body).trigger('added_to_cart', [response.data.fragments, response.data.cart_hash, triggerBtn]);
+                        // Our own event first, so another script's error can't stop the popup closing.
                         $(document.body).trigger('ur_added_to_cart', [response.data]);
-                        $(document.body).trigger('wc_fragment_refresh');
+                        try {
+                            // WooCommerce's handler expects a jQuery-wrapped button.
+                            $(document.body).trigger('added_to_cart', [response.data.fragments, response.data.cart_hash, triggerBtn ? $(triggerBtn) : $()]);
+                            $(document.body).trigger('wc_fragment_refresh');
+                        } catch (err) {
+                            console.error('[URST Cart] A third-party added_to_cart handler failed:', err);
+                        }
+                    } else if (response.data?.code === 'needs_options') {
+                        // Product has options: open the options popup instead of adding.
+                        const card = triggerBtn ? triggerBtn.closest('.ur-product-card, .urm-product') : null;
+                        if (card) {
+                            ProductModal.captureMenuContext(card);
+                        }
+                        ProductModal.open(productId);
                     } else {
                         console.error('[URST Cart] Server returned error:', response);
                         this.showNotification(response.data?.message || config.i18n.error, 'error');
@@ -867,6 +887,14 @@ console.log('[URST] Frontend JS file loaded');
         addToCart(productId) {
             if (Cart.isLoading) return;
 
+            // Product has a modifier flow: let the flow validate every step and
+            // send the selections, instead of adding the plain product.
+            const flowEl = this.modal?.querySelector('[data-ur-modifier-flow]');
+            if (flowEl && ModifierFlow.container === flowEl) {
+                ModifierFlow.complete();
+                return;
+            }
+
             const btn = this.modal?.querySelector('[data-ur-modal-add-to-cart]');
             
             // Phase 7.4: Include menu context captured when modal opened
@@ -967,15 +995,9 @@ console.log('[URST] Frontend JS file loaded');
                 this.handleOptionChange(e.target);
             });
 
-            // Click on option label (visual feedback)
-            $(this.container).on('click', '.ur-modifier-option', (e) => {
-                if (e.target.tagName === 'INPUT') return;
-                const input = e.currentTarget.querySelector('input');
-                if (input) {
-                    input.checked = input.type === 'checkbox' ? !input.checked : true;
-                    $(input).trigger('change');
-                }
-            });
+            // Each option is a <label> wrapping its input, so the browser already
+            // toggles the input and fires 'change' on a tap anywhere in the row.
+            // (A manual toggle here used to undo checkbox taps.)
 
             // Navigation
             $(this.container).on('click', '[data-ur-flow-next]', () => this.nextStep());

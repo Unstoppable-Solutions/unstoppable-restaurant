@@ -12,6 +12,8 @@ namespace Unstoppable\Restaurant\Modules\CartDrawer;
 use Unstoppable\Restaurant\Core\ModuleInterface;
 use Unstoppable\Restaurant\Core\TemplateLoader;
 use Unstoppable\Restaurant\Admin\Settings;
+use Unstoppable\Restaurant\Modules\Modifiers\ModifierEngine;
+use Unstoppable\Restaurant\Modules\Modifiers\ModifierRepository;
 
 // Prevent direct access.
 if ( ! defined( 'ABSPATH' ) ) {
@@ -192,8 +194,14 @@ class CartDrawer implements ModuleInterface {
             $quantity = 1;
         }
 
-        // Sanitize cart item data (modifiers).
-        $cart_item_data = $this->sanitize_cart_item_data( $cart_item_data );
+        // Rebuild modifier selections from the product's flow (never trust browser prices).
+        $cart_item_data = $this->build_cart_item_data( $product_id, $cart_item_data );
+        if ( is_wp_error( $cart_item_data ) ) {
+            wp_send_json_error( array(
+                'message' => $cart_item_data->get_error_message(),
+                'code'    => $cart_item_data->get_error_code(),
+            ) );
+        }
 
         // Add to cart.
         $add_start = microtime( true );
@@ -397,27 +405,55 @@ class CartDrawer implements ModuleInterface {
     }
 
     /**
-     * Sanitize cart item data (modifiers).
+     * Build cart item data for a product from the raw request.
      *
-     * @param array $data Raw cart item data.
-     * @return array
+     * Only the chosen option IDs are taken from the browser. Labels, kitchen
+     * labels and prices are rebuilt from the product's modifier flow, and the
+     * flow's required / min / max rules are enforced here so they can't be
+     * skipped from the + button or by editing the request.
+     *
+     * @since 2.18.21
+     * @param int   $product_id Product ID.
+     * @param array $data       Raw cart_item_data from the request.
+     * @return array|\WP_Error Cart item data, or an error with code
+     *                         'needs_options' (open the options popup) or
+     *                         'invalid_options' (show the message).
      */
-    private function sanitize_cart_item_data( $data ) {
-        $sanitized = array();
+    private function build_cart_item_data( $product_id, $data ) {
+        $data         = is_array( $data ) ? $data : array();
+        $sanitized    = array();
+        $instructions = isset( $data['ur_special_instructions'] ) ? sanitize_textarea_field( $data['ur_special_instructions'] ) : '';
 
-        if ( isset( $data['ur_modifiers'] ) && is_array( $data['ur_modifiers'] ) ) {
-            $sanitized['ur_modifiers'] = array();
+        $flow = ModifierRepository::get_flow_for_product( $product_id );
 
-            foreach ( $data['ur_modifiers'] as $group_id => $selections ) {
-                $clean_group_id = sanitize_key( $group_id );
-                $sanitized['ur_modifiers'][ $clean_group_id ] = is_array( $selections )
-                    ? array_map( 'sanitize_key', $selections )
-                    : sanitize_key( $selections );
+        if ( empty( $flow['groups'] ) ) {
+            if ( '' !== $instructions ) {
+                $sanitized['ur_special_instructions'] = $instructions;
             }
-        }
+        } else {
+            // A product with options must go through the options popup first.
+            if ( empty( $data['ur_modifiers'] ) || ! is_array( $data['ur_modifiers'] ) ) {
+                return new \WP_Error( 'needs_options', __( 'Please choose your options.', 'unstoppable-restaurant' ) );
+            }
 
-        if ( isset( $data['ur_special_instructions'] ) ) {
-            $sanitized['ur_special_instructions'] = sanitize_textarea_field( $data['ur_special_instructions'] );
+            $selections = $this->extract_modifier_selections( $data['ur_modifiers'] );
+            $product    = wc_get_product( $product_id );
+            $engine     = new ModifierEngine( $flow['groups'], $product ? (float) $product->get_price() : 0.0 );
+
+            foreach ( $engine->get_groups() as $group ) {
+                $engine->set_selections( $group->id, $selections[ $group->id ] ?? array() );
+            }
+            $engine->set_special_instructions( $instructions );
+
+            $validation = $engine->validate();
+            if ( ! $validation['valid'] ) {
+                return new \WP_Error( 'invalid_options', reset( $validation['errors'] ) );
+            }
+
+            $sanitized = $engine->finalize( $flow['id'], $flow['name'] );
+            if ( '' === $sanitized['ur_special_instructions'] ) {
+                unset( $sanitized['ur_special_instructions'] );
+            }
         }
 
         /**
@@ -428,6 +464,42 @@ class CartDrawer implements ModuleInterface {
          * @param array $data      Raw data.
          */
         return apply_filters( 'urst_sanitize_cart_item_data', $sanitized, $data );
+    }
+
+    /**
+     * Pull chosen option IDs per group out of submitted modifier data.
+     *
+     * Accepts the popup's format ({ groups: [ { group_id, options: [ { id } ] } ] })
+     * and the legacy format ({ group_id: [ option_id, ... ] }).
+     *
+     * @since 2.18.21
+     * @param array $modifiers Raw ur_modifiers value.
+     * @return array group_id => option_id[]
+     */
+    private function extract_modifier_selections( array $modifiers ) {
+        $selections = array();
+
+        if ( isset( $modifiers['groups'] ) || isset( $modifiers['version'] ) || isset( $modifiers['flow_id'] ) ) {
+            $groups = isset( $modifiers['groups'] ) && is_array( $modifiers['groups'] ) ? $modifiers['groups'] : array();
+            foreach ( $groups as $group ) {
+                if ( empty( $group['group_id'] ) || empty( $group['options'] ) || ! is_array( $group['options'] ) ) {
+                    continue;
+                }
+                $group_id = sanitize_key( $group['group_id'] );
+                foreach ( $group['options'] as $option ) {
+                    if ( is_array( $option ) && ! empty( $option['id'] ) ) {
+                        $selections[ $group_id ][] = sanitize_key( $option['id'] );
+                    }
+                }
+            }
+            return $selections;
+        }
+
+        foreach ( $modifiers as $group_id => $option_ids ) {
+            $selections[ sanitize_key( $group_id ) ] = array_map( 'sanitize_key', array_filter( (array) $option_ids, 'is_scalar' ) );
+        }
+
+        return $selections;
     }
 
     /**

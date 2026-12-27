@@ -122,10 +122,11 @@ final class MenuPayloadBuilder {
         // Get menu-specific settings (if any explicitly set).
         $menu_settings = $menu->get_settings();
 
-        // Merge settings: Menu defaults -> Menu specific -> Global
-        // Global settings should override menu defaults.
+        // Merge settings. Layout: the menu's own choice wins, else the site
+        // default from Appearance (see MenuDefinition::get_layout()).
+        // Display options are site-wide and only set on Appearance.
         $merged_settings = array(
-            'layout'            => $global_settings['layout'] ?? $menu_settings['layout'] ?? 'classic',
+            'layout'            => $menu->get_layout(),
             'show_images'       => isset( $global_settings['show_images'] ) ? $global_settings['show_images'] : ( $menu_settings['show_images'] ?? true ),
             'show_prices'       => isset( $global_settings['show_prices'] ) ? $global_settings['show_prices'] : ( $menu_settings['show_prices'] ?? true ),
             'show_descriptions' => isset( $global_settings['show_descriptions'] ) ? $global_settings['show_descriptions'] : ( $menu_settings['show_descriptions'] ?? true ),

@@ -58,6 +58,7 @@ Read `docs/UNSTOPPABLE_RESTAURANT_CANONICAL_SPEC.md` before writing code. It win
 - **Modifier options are `<label>`s wrapping their input.** Don't add a click handler that toggles the input too: it double-toggles and checkboxes never stick.
 - **No `<script>` blocks inside layout templates.** Shortcode output can pass through content filters that turn `&&` into `&#038;&#038;`. Layout JS lives in `assets/js/layouts/{layout}.js`, registered in `Assets.php` and enqueued by the template.
 - **Test site recipe:** WordPress + WooCommerce + MariaDB + WP-CLI in the container, Playwright for the browser. The Minimal layout used to call a non-existent `woocommerce_ajax_add_to_cart` action that only worked on Dave's site because something else there registers it, so always confirm on a clean WooCommerce site.
+- **Layout precedence:** a menu's own layout wins; an empty value means "Use site default" from Appearance. Always read it through `MenuDefinition::get_layout()` (the raw choice is `get_layout_choice()`). When testing, change layouts through the admin screens, not by writing both options at once, or precedence bugs hide.
 - `chrome-extension://...` console errors and "message channel closed" promise errors on the user's test site come from browser extensions, not this plugin.
 
 ## Known phpcs:ignores specific to this plugin

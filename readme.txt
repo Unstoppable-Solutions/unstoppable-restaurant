@@ -4,7 +4,7 @@ Donate link: https://unstoppablesolutions.app/donate
 Tags: woocommerce, restaurant, food-ordering, menu, pickup
 Requires at least: 5.8
 Tested up to: 7.1
-Stable tag: 2.18.21
+Stable tag: 2.18.22
 Requires PHP: 7.4
 WC requires at least: 7.0
 WC tested up to: 9.5
@@ -88,6 +88,10 @@ Yes! The plugin works with both the classic checkout and the new block-based che
 6. Settings page
 
 == Changelog ==
+
+= 2.18.22 =
+* FIXED: Choosing a layout on a menu's edit screen had no effect; the Appearance layout always won
+* NEW: "Use site default" layout option on menus, which follows Restaurant > Appearance. New menus use it by default
 
 = 2.18.21 =
 * FIXED: Cart froze for 30 seconds after adding an item (quantity and remove did nothing, the options popup didn't close)

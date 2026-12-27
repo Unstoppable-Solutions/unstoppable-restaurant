@@ -266,7 +266,7 @@ final class MenuRepository {
             'category_ids' => array(), // Empty = all categories.
             'status'       => 'publish',
             'settings'     => array(
-                'layout' => 'classic',
+                'layout' => '', // Use the site default from Appearance.
             ),
         ) );
     }

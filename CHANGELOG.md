@@ -6,6 +6,11 @@ page. This file follows the format described at https://keepachangelog.com.
 
 ## [Unreleased]
 
+## [2.18.22]
+
+- Fixed: a menu's own layout choice was ignored; Appearance always won.
+- New: "Use site default" layout option on menus (follows Appearance); default for new menus.
+
 ## [2.18.21]
 
 - Fixed: cart froze for 30 seconds after adding an item.

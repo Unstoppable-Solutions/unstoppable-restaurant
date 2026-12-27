@@ -94,7 +94,7 @@ final class MenuDefinition implements \JsonSerializable {
      * @var array
      */
     private static $default_settings = array(
-        'layout'            => 'classic',
+        'layout'            => '', // Empty = use the site default from Restaurant > Appearance.
         'show_images'       => true,
         'show_prices'       => true,
         'show_descriptions' => true,
@@ -332,7 +332,24 @@ final class MenuDefinition implements \JsonSerializable {
      * @return string
      */
     public function get_layout() {
-        return $this->get_setting( 'layout', 'classic' );
+        // The menu's own choice wins; empty means "use the site default".
+        $layout = $this->get_layout_choice();
+        if ( '' !== $layout ) {
+            return $layout;
+        }
+
+        $global = get_option( 'urst_settings', array() );
+        return ! empty( $global['layout'] ) ? sanitize_key( $global['layout'] ) : 'classic';
+    }
+
+    /**
+     * Get the layout chosen on this menu, without falling back.
+     *
+     * @since 2.18.22
+     * @return string Layout ID, or '' when the menu uses the site default.
+     */
+    public function get_layout_choice() {
+        return sanitize_key( (string) $this->get_setting( 'layout', '' ) );
     }
 
     /**

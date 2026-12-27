@@ -234,6 +234,7 @@ class Settings {
                                 <h2><?php esc_html_e( 'Menu Layout', 'unstoppable-restaurant' ); ?></h2>
                             </div>
                             <div class="urst-card-body">
+                                <p class="description"><?php esc_html_e( 'The default layout for your menus. A menu can use a different layout: choose it on that menu\'s edit screen under Restaurant > Menus.', 'unstoppable-restaurant' ); ?></p>
                                 <div class="urst-layout-grid">
                                     <?php foreach ( $layouts as $layout_id => $layout ) : ?>
                                         <label class="urst-layout-card <?php echo $settings['layout'] === $layout_id ? 'is-selected' : ''; ?>">

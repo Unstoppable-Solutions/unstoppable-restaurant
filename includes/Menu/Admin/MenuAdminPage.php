@@ -133,7 +133,11 @@ class MenuAdminPage {
         $menu_id = isset( $_POST['menu_id'] ) ? absint( $_POST['menu_id'] ) : 0;
         $name = isset( $_POST['menu_name'] ) ? sanitize_text_field( $_POST['menu_name'] ) : '';
         $slug = isset( $_POST['menu_slug'] ) ? sanitize_title( $_POST['menu_slug'] ) : '';
-        $layout = isset( $_POST['menu_layout'] ) ? sanitize_key( $_POST['menu_layout'] ) : 'classic';
+        // Empty = use the site default from Appearance; anything else must be a registered layout.
+        $layout = isset( $_POST['menu_layout'] ) ? sanitize_key( wp_unslash( $_POST['menu_layout'] ) ) : '';
+        if ( '' !== $layout && ! LayoutRegistry::instance()->exists( $layout ) ) {
+            $layout = '';
+        }
         $category_ids = isset( $_POST['menu_categories'] ) ? array_map( 'absint', (array) $_POST['menu_categories'] ) : array();
 
         // Phase 7.3: Process sections data.
@@ -524,11 +528,27 @@ class MenuAdminPage {
                     </th>
                     <td>
                         <div class="urst-layout-selector">
-                            <?php foreach ( $layouts as $layout_id => $layout ) : 
-                                $checked = $menu && $menu->get_layout() === $layout_id;
-                                if ( ! $menu && 'classic' === $layout_id ) {
-                                    $checked = true;
-                                }
+                            <?php
+                            $layout_choice   = $menu ? $menu->get_layout_choice() : '';
+                            $global_settings = get_option( 'urst_settings', array() );
+                            $global_layout   = ! empty( $global_settings['layout'] ) ? $global_settings['layout'] : 'classic';
+                            $global_label    = isset( $layouts[ $global_layout ] ) ? ( $layouts[ $global_layout ]['label'] ?? $layouts[ $global_layout ]['name'] ?? $global_layout ) : $global_layout;
+                            ?>
+                            <label class="urst-layout-option <?php echo '' === $layout_choice ? 'selected' : ''; ?>">
+                                <input type="radio" name="menu_layout" value="" <?php checked( '' === $layout_choice ); ?>>
+                                <span class="urst-layout-name"><?php esc_html_e( 'Use site default', 'unstoppable-restaurant' ); ?></span>
+                                <span class="urst-layout-desc">
+                                    <?php
+                                    printf(
+                                        /* translators: %s: name of the layout chosen in Restaurant > Appearance */
+                                        esc_html__( 'Follows Restaurant > Appearance (currently %s).', 'unstoppable-restaurant' ),
+                                        esc_html( $global_label )
+                                    );
+                                    ?>
+                                </span>
+                            </label>
+                            <?php foreach ( $layouts as $layout_id => $layout ) :
+                                $checked = $layout_choice === $layout_id;
                                 $layout_name = isset( $layout['label'] ) ? $layout['label'] : ( isset( $layout['name'] ) ? $layout['name'] : $layout_id );
                             ?>
                                 <label class="urst-layout-option <?php echo $checked ? 'selected' : ''; ?>">

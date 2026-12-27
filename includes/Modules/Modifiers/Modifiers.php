@@ -631,7 +631,7 @@ class Modifiers implements ModuleInterface {
 
         foreach ( $groups as $index => $group ) {
             $group_num = $index + 1;
-            $label = ! empty( $group['label'] ) ? $group['label'] : sprintf( __( 'Group %d', 'unstoppable-restaurant' ), $group_num );
+            $label = ! empty( $group['label'] ) ? $group['label'] : sprintf( /* translators: %d: modifier group number */ __( 'Group %d', 'unstoppable-restaurant' ), $group_num );
 
             // Warning: Required group with no options.
             if ( ! empty( $group['required'] ) && empty( $group['options'] ) ) {
@@ -657,8 +657,8 @@ class Modifiers implements ModuleInterface {
 
             if ( $min > 0 && $max > 0 && $min > $max ) {
                 $warnings[] = sprintf(
-                    /* translators: %s: group label */
-                    __( '"%s" has minimum selections (%d) greater than maximum (%d). This will cause validation errors.', 'unstoppable-restaurant' ),
+                    /* translators: 1: group label, 2: minimum selections, 3: maximum selections */
+                    __( '"%1$s" has minimum selections (%2$d) greater than maximum (%3$d). This will cause validation errors.', 'unstoppable-restaurant' ),
                     $label,
                     $min,
                     $max

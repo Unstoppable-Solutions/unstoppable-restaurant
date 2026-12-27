@@ -156,7 +156,8 @@ defined( 'ABSPATH' ) || exit;
 </style>
 
 <script>
-(function($) {
+// Runs on DOM ready, after WordPress has loaded jQuery UI Sortable in the footer.
+jQuery(function($) {
     const config = {
         ajaxUrl: '<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>',
         nonce: '<?php echo esc_js( wp_create_nonce( 'urst_admin_nonce' ) ); ?>'
@@ -249,5 +250,5 @@ defined( 'ABSPATH' ) || exit;
     $('.urst-back-to-categories').on('click', function() {
         $('#urst-products-panel').hide();
     });
-})(jQuery);
+});
 </script>

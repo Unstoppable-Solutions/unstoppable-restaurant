@@ -286,14 +286,14 @@ class Dashboard {
                 $insights[] = array(
                     'type'    => 'success',
                     'icon'    => 'dashicons-clock',
-                    'message' => sprintf( __( 'Active Menu: %1$s (%2$s)', 'unstoppable-restaurant' ), '<strong>' . esc_html( $menu_info ) . '</strong>', esc_html( $time_window ) ),
+                    'message' => sprintf( /* translators: 1: menu name, 2: time window */ __( 'Active Menu: %1$s (%2$s)', 'unstoppable-restaurant' ), '<strong>' . esc_html( $menu_info ) . '</strong>', esc_html( $time_window ) ),
                 );
             } else {
                 /* translators: %s: menu name */
                 $insights[] = array(
                     'type'    => 'info',
                     'icon'    => 'dashicons-restaurant',
-                    'message' => sprintf( __( 'Active Menu: %s', 'unstoppable-restaurant' ), '<strong>' . esc_html( $menu_info ) . '</strong>' ),
+                    'message' => sprintf( /* translators: %s: menu name */ __( 'Active Menu: %s', 'unstoppable-restaurant' ), '<strong>' . esc_html( $menu_info ) . '</strong>' ),
                 );
             }
         } else {
@@ -311,14 +311,14 @@ class Dashboard {
                 $insights[] = array(
                     'type'    => 'info',
                     'icon'    => 'dashicons-list-view',
-                    'message' => sprintf( __( '%1$d menus configured, %2$d with scheduling rules', 'unstoppable-restaurant' ), $menu_count, $menus_with_rules ),
+                    'message' => sprintf( /* translators: 1: number of menus, 2: number of menus with scheduling rules */ __( '%1$d menus configured, %2$d with scheduling rules', 'unstoppable-restaurant' ), $menu_count, $menus_with_rules ),
                 );
             } else {
                 /* translators: %d: total menus */
                 $insights[] = array(
                     'type'    => 'info',
                     'icon'    => 'dashicons-list-view',
-                    'message' => sprintf( __( '%d menus configured', 'unstoppable-restaurant' ), $menu_count ),
+                    'message' => sprintf( /* translators: %d: number of menus */ _n( '%d menu configured', '%d menus configured', $menu_count, 'unstoppable-restaurant' ), $menu_count ),
                 );
             }
         }
@@ -339,7 +339,7 @@ class Dashboard {
                 'type'    => 'success',
                 'icon'    => 'dashicons-category',
                 'message' => sprintf( 
-                    _n( 
+                    /* translators: 1: number of sections, 2: number of menus */ _n( 
                         '%1$d section configured on %2$d menu', 
                         '%1$d sections configured across %2$d menus', 
                         $total_sections, 
@@ -358,7 +358,7 @@ class Dashboard {
                 'type'    => 'success',
                 'icon'    => 'dashicons-forms',
                 'message' => sprintf( 
-                    _n( 
+                    /* translators: %d: number of modifier groups */ _n( 
                         '%d modifier group ready for products', 
                         '%d modifier groups ready for products', 
                         $modifier_count, 
@@ -376,7 +376,7 @@ class Dashboard {
                 'type'    => 'success',
                 'icon'    => 'dashicons-tag',
                 'message' => sprintf( 
-                    _n( 
+                    /* translators: %d: number of product labels */ _n( 
                         '%d product label available', 
                         '%d product labels available', 
                         $label_count, 
@@ -484,7 +484,7 @@ class Dashboard {
                 <p class="urst-card-stat">
                     <?php 
                     /* translators: %d: number of menus */
-                    printf( esc_html( _n( '%d menu', '%d menus', $status['menu_count'], 'unstoppable-restaurant' ) ), $status['menu_count'] ); 
+                    printf( /* translators: %d: number of menus */ esc_html( _n( '%d menu', '%d menus', $status['menu_count'], 'unstoppable-restaurant' ) ), $status['menu_count'] ); 
                     ?>
                 </p>
                 <p class="urst-card-desc"><?php esc_html_e( 'Create and manage your restaurant menus, categories, and sections.', 'unstoppable-restaurant' ); ?></p>
@@ -531,7 +531,7 @@ class Dashboard {
                 <p class="urst-card-stat">
                     <?php 
                     /* translators: %d: number of modifiers */
-                    printf( esc_html( _n( '%d modifier group', '%d modifier groups', $status['modifier_count'], 'unstoppable-restaurant' ) ), $status['modifier_count'] ); 
+                    printf( /* translators: %d: number of modifier groups */ esc_html( _n( '%d modifier group', '%d modifier groups', $status['modifier_count'], 'unstoppable-restaurant' ) ), $status['modifier_count'] ); 
                     ?>
                 </p>
                 <p class="urst-card-desc"><?php esc_html_e( 'Configure product modifiers, cart drawer, and product modals.', 'unstoppable-restaurant' ); ?></p>

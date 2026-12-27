@@ -121,14 +121,9 @@ class Assets {
      * @param string $hook Current admin page hook.
      */
     public function enqueue_admin_assets( $hook ) {
-        // DEBUG: Log which page we're on
-        error_log( '[URST DEBUG] Admin page hook: ' . $hook );
-        
-        // TEMPORARILY load on ALL admin pages for debugging
-        // TODO: Remove this after fixing the issue
-        // if ( ! $this->is_plugin_admin_page( $hook ) ) {
-        //     return;
-        // }
+        if ( ! $this->is_plugin_admin_page( $hook ) ) {
+            return;
+        }
 
         $suffix = defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ? '' : '.min';
 
@@ -140,10 +135,10 @@ class Assets {
             URST_VERSION
         );
 
-        // Admin JS - load non-minified for debugging
+        // Admin JS.
         wp_enqueue_script(
             'urst-admin',
-            URST_PLUGIN_URL . 'assets/js/admin.js',
+            URST_PLUGIN_URL . 'assets/js/admin' . $suffix . '.js',
             array( 'jquery', 'jquery-ui-sortable' ),
             URST_VERSION,
             true
@@ -175,21 +170,17 @@ class Assets {
      * @return bool
      */
     private function is_plugin_admin_page( $hook ) {
-        $plugin_pages = array(
-            'toplevel_page_unstoppable-restaurant',
-            'restaurant_page_ur-settings',
-            'edit.php',
-            'post.php',
-            'post-new.php',
-        );
-
-        // Check direct hook match.
-        if ( in_array( $hook, $plugin_pages, true ) ) {
-            // For edit.php, post.php, post-new.php - check if it's our CPT.
-            if ( in_array( $hook, array( 'edit.php', 'post.php', 'post-new.php' ), true ) ) {
-                return $this->is_our_post_type();
-            }
+        // Our own screens, matched by page slug (hook names change with the menu
+        // title's translation).
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Reading the current admin page slug only.
+        $page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
+        if ( 'unstoppable-restaurant' === $page || 0 === strpos( $page, 'urst-' ) ) {
             return true;
+        }
+
+        // Edit screens for our post types (menus, modifier flows).
+        if ( in_array( $hook, array( 'edit.php', 'post.php', 'post-new.php' ), true ) ) {
+            return $this->is_our_post_type();
         }
 
         return false;
@@ -267,11 +258,14 @@ class Assets {
                 'next'              => __( 'Continue', 'unstoppable-restaurant' ),
                 'back'              => __( 'Back', 'unstoppable-restaurant' ),
                 'modifierRequired'  => __( 'Please make a selection to continue.', 'unstoppable-restaurant' ),
+                /* translators: %d: minimum number of options */
                 'selectAtLeast'     => __( 'Please select at least %d option(s).', 'unstoppable-restaurant' ),
+                /* translators: %d: maximum number of options */
                 'selectAtMost'      => __( 'You can select up to %d option(s).', 'unstoppable-restaurant' ),
 
                 // Scheduling.
                 'closed'            => __( 'We\'re currently closed for orders.', 'unstoppable-restaurant' ),
+                /* translators: %s: opening time */
                 'opensAt'           => __( 'Opens at %s', 'unstoppable-restaurant' ),
             ),
         );

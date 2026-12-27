@@ -77,7 +77,10 @@ class Sorting implements ModuleInterface {
      * @param string $hook Current admin page hook.
      */
     public function enqueue_admin_scripts( $hook ) {
-        if ( 'restaurant_page_urst-sorting' !== $hook ) {
+        // Match on our page slug: the hook name changes with the menu title's translation.
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Reading the current admin page slug only.
+        $page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
+        if ( 'urst-sorting' !== $page ) {
             return;
         }
 

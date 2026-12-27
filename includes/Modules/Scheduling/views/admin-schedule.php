@@ -175,12 +175,12 @@ use Unstoppable\Restaurant\Modules\Scheduling\ScheduleManager;
 
                     <div class="urst-closure-inputs">
                         <div class="urst-closure-single">
-                            <input type="date" id="urst-closure-date" min="<?php echo esc_attr( date( 'Y-m-d' ) ); ?>" />
+                            <input type="date" id="urst-closure-date" min="<?php echo esc_attr( wp_date( 'Y-m-d' ) ); ?>" />
                         </div>
                         <div class="urst-closure-range" style="display:none;">
-                            <input type="date" id="urst-closure-start" min="<?php echo esc_attr( date( 'Y-m-d' ) ); ?>" />
+                            <input type="date" id="urst-closure-start" min="<?php echo esc_attr( wp_date( 'Y-m-d' ) ); ?>" />
                             <span>–</span>
-                            <input type="date" id="urst-closure-end" min="<?php echo esc_attr( date( 'Y-m-d' ) ); ?>" />
+                            <input type="date" id="urst-closure-end" min="<?php echo esc_attr( wp_date( 'Y-m-d' ) ); ?>" />
                         </div>
                         <input type="text" id="urst-closure-reason" placeholder="<?php esc_attr_e( 'Reason (optional)', 'unstoppable-restaurant' ); ?>" class="regular-text" />
                         <button type="button" class="button" id="urst-add-closure-btn"><?php esc_html_e( 'Add Closure', 'unstoppable-restaurant' ); ?></button>

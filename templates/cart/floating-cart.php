@@ -19,7 +19,7 @@ defined( 'ABSPATH' ) || exit;
     type="button"
     class="ur-floating-cart<?php echo $count > 0 ? ' has-items' : ''; ?>"
     data-ur-open-drawer
-    aria-label="<?php echo esc_attr( sprintf( __( 'Open cart (%d items)', 'unstoppable-restaurant' ), $count ) ); ?>"
+    aria-label="<?php echo esc_attr( sprintf( /* translators: %d: number of items in the cart */ _n( 'Open cart (%d item)', 'Open cart (%d items)', $count, 'unstoppable-restaurant' ), $count ) ); ?>"
     aria-controls="ur-cart-drawer"
 >
     <span class="ur-floating-cart__icon">

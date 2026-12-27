@@ -137,7 +137,7 @@ final class MenuRulesEngine {
 
         if ( ! $this->check_day_of_week( $rules, $time ) ) {
             $day_name = date_i18n( 'l', $time );
-            return sprintf( __( 'Not available on %s', 'unstoppable-restaurant' ), $day_name );
+            return sprintf( /* translators: %s: day of the week */ __( 'Not available on %s', 'unstoppable-restaurant' ), $day_name );
         }
 
         if ( ! $this->check_time_of_day( $rules, $time ) ) {
@@ -170,7 +170,7 @@ final class MenuRulesEngine {
         }
 
         // Get current day (0 = Sunday, 6 = Saturday).
-        $current_day = (int) date( 'w', $time );
+        $current_day = (int) gmdate( 'w', $time );
 
         return in_array( $current_day, array_map( 'intval', $days ), true );
     }
@@ -192,7 +192,7 @@ final class MenuRulesEngine {
         $time_end = isset( $rules['time_end'] ) ? $rules['time_end'] : '23:59';
 
         // Get current time in HH:MM format.
-        $current_time = date( 'H:i', $time );
+        $current_time = gmdate( 'H:i', $time ); // $time is a local "WordPress timestamp" (current_time), so gmdate() reads local time.
 
         // Handle overnight ranges (e.g., 22:00 to 02:00).
         if ( $time_start > $time_end ) {
@@ -216,7 +216,7 @@ final class MenuRulesEngine {
             return null; // Not configured.
         }
 
-        $current_date = date( 'Y-m-d', $time );
+        $current_date = gmdate( 'Y-m-d', $time );
 
         // Check start date.
         if ( ! empty( $rules['date_start'] ) ) {

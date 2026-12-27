@@ -262,7 +262,7 @@ class ModifierRepository {
         }
 
         // Clear cache.
-        self::$cache = array();
+        self::clear_cache();
 
         return $flow_id;
     }
@@ -318,7 +318,7 @@ class ModifierRepository {
      */
     public static function delete_flow( $flow_id ) {
         $result = wp_delete_post( $flow_id, true );
-        self::$cache = array();
+        self::clear_cache();
         return (bool) $result;
     }
 
@@ -375,7 +375,10 @@ class ModifierRepository {
         self::$product_cache = array();
         self::$flow_cache = array();
 
-        // Clear object cache group if supported.
-        wp_cache_flush_group( self::CACHE_GROUP );
+        // Clear the object cache group where supported (WordPress 6.1+). On older
+        // versions cached lookups expire on their own within an hour.
+        if ( function_exists( 'wp_cache_flush_group' ) && ( ! function_exists( 'wp_cache_supports' ) || wp_cache_supports( 'flush_group' ) ) ) {
+            wp_cache_flush_group( self::CACHE_GROUP );
+        }
     }
 }

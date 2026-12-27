@@ -410,7 +410,7 @@ class MenuAdminPage {
                             $layout_name = $layouts[ $layout_key ]['name'];
                         }
                         $cat_count = count( $menu->get_category_ids() );
-                        $cat_label = $cat_count > 0 ? sprintf( _n( '%d category', '%d categories', $cat_count, 'unstoppable-restaurant' ), $cat_count ) : __( 'All', 'unstoppable-restaurant' );
+                        $cat_label = $cat_count > 0 ? sprintf( /* translators: %d: number of categories */ _n( '%d category', '%d categories', $cat_count, 'unstoppable-restaurant' ), $cat_count ) : __( 'All', 'unstoppable-restaurant' );
                         $is_default = 'default-menu' === $menu->get_slug();
                     ?>
                         <tr>

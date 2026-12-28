@@ -98,7 +98,7 @@ Before a release, check every suppression still covers a real finding (remove on
   1. Make the change on `main` (or a branch).
   2. Watch Plugin Check CI — do not merge red.
   3. For a release: follow the Release workflow section above.
-- The free plugin and its Pro add-on live in **separate repos**. This repo is the free side; Pro lives in `Unstoppable-Solutions/unstoppable-restaurant-pro` (private) once created.
+- The free plugin and its Pro add-on live in **separate repos**. This repo is the free side; Pro lives in `Unstoppable-Solutions/unstoppable-restaurant-pro` (private).
 
 ## Repository layout
 

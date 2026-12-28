@@ -50,20 +50,36 @@ Read `docs/UNSTOPPABLE_RESTAURANT_CANONICAL_SPEC.md` before writing code. It win
 
 ## Hard-won lessons (read before touching cart, assets or admin CSS)
 
-- **Minified assets load by default.** `Assets.php` enqueues `*.min.js` / `*.min.css` unless `SCRIPT_DEBUG` is on. Any edit to `frontend.js`, `admin.js` or a CSS file must also update its `.min` twin, or the change never reaches a live site. (This caused the v2.18.17-2.18.19 "fixes didn't work" loop.)
+- **There are no `.min` files.** `Assets.php` loads the real `.js` / `.css` files. Stale `.min` copies caused the v2.18.17-2.18.19 "fixes didn't work" loop, so they were removed in 2.19.0. Don't bring them back without a build step that regenerates them.
 - **Shipping calculation is the cart-drawer bottleneck.** Every handler that calls `CartDrawer::get_cart_html()` must wrap it in the four shipping filters at priority 9999 (`woocommerce_shipping_enabled`, `woocommerce_shipping_show_shipping_calculator`, `woocommerce_cart_ready_to_calc_shipping`, `woocommerce_cart_needs_shipping`) and remove them after. Distance-rate shipping plugins otherwise add 30-45s per cart action.
 - **WP admin CSS overrides custom toggles.** The scheduling toggle uses a wrapper div with the switch and its text in separate `<label>`s. Don't put the text back inside the switch label.
 - **WooCommerce's `added_to_cart` event needs a jQuery-wrapped button** (`$(btn)`, or `$()` if none). A raw element makes WooCommerce's own handler throw, which used to freeze the cart for 30s. Trigger our `ur_added_to_cart` first.
 - **Modifier prices are computed on the server, never taken from the browser.** `CartDrawer::build_cart_item_data()` reads only option IDs, rebuilds the selection through `ModifierEngine`, enforces required/min/max, and returns `needs_options` (JS opens the popup) or `invalid_options`. Keep it that way.
 - **Modifier options are `<label>`s wrapping their input.** Don't add a click handler that toggles the input too: it double-toggles and checkboxes never stick.
-- **No `<script>` blocks inside layout templates.** Shortcode output can pass through content filters that turn `&&` into `&#038;&#038;`. Layout JS lives in `assets/js/layouts/{layout}.js`, registered in `Assets.php` and enqueued by the template.
-- **Test site recipe:** WordPress + WooCommerce + MariaDB + WP-CLI in the container, Playwright for the browser. The Minimal layout used to call a non-existent `woocommerce_ajax_add_to_cart` action that only worked on Dave's site because something else there registers it, so always confirm on a clean WooCommerce site.
+- **No inline `<style>`, `<script>` or `style=""` anywhere** (WordPress.org rule and Dave's guide). CSS and JS live in `assets/`, enqueued with `wp_enqueue_*`; PHP values reach JS through `wp_localize_script`; colours chosen in settings go through `wp_add_inline_style`. Shortcode output can also pass through content filters that turn `&&` into `&#038;&#038;`. Layout JS lives in `assets/js/layouts/{layout}.js`. Use the `hidden` attribute (admin.css/frontend.css keep `[hidden]` hidden) instead of `style="display:none"`.
+- **Build HTML from typed text with `.text()` / `.val()` in JS**, never by joining strings, so names and reasons are never parsed as HTML.
+- **Plugin screens only.** `Assets::is_plugin_screen()` decides where admin files load and where notices show. Notices never appear on other screens. No review notices (the review link is in the footer of our screens), no upgrade or Pro prompts, no locked or trial features in Free. Free must not mention Pro except through its public hooks.
+- **Admin pages are matched by page slug, not hook name.** Hook names like `restaurant_page_urst-menus` change when the menu title is translated.
+- **Menu Order:** query all categories, then sort with `ProductQuery::sort_terms_by_saved_order()`. Ordering by meta key in `get_terms()` drops every category without a saved order.
+- **Test site recipe:** WordPress + WooCommerce + MariaDB + WP-CLI in the container, Playwright for the browser. The Minimal layout used to call a non-existent `woocommerce_ajax_add_to_cart` action that only worked on Dave's site because something else there registers it, so always confirm on a clean WooCommerce site. Test the built zip itself before handing it over. If you swap the plugin folder (symlink to a real folder), restart `wp server`: its workers cache the old path and keep serving the old copy. Store hours apply to tests too: if add-to-cart does nothing, check whether the test store is closed right now.
 - **Layout precedence:** a menu's own layout wins; an empty value means "Use site default" from Appearance. Always read it through `MenuDefinition::get_layout()` (the raw choice is `get_layout_choice()`). When testing, change layouts through the admin screens, not by writing both options at once, or precedence bugs hide.
 - `chrome-extension://...` console errors and "message channel closed" promise errors on the user's test site come from browser extensions, not this plugin.
 
 ## Known phpcs:ignores specific to this plugin
 
-_(none yet — add here as you ignore specific checks, one bullet per site, with the rationale.)_
+Rules live in `phpcs.xml.dist` (full `WordPress` standard + `PHPCompatibilityWP`). The only rule changed there is `WordPress.Files.FileName` for `includes/` (PSR-4 class file names, needed by the autoloader); `manage_woocommerce` is declared as a known capability; `unstoppable_restaurant` is an allowed prefix (public API used by Pro).
+
+Every inline suppression carries its reason next to it. As of 2.19.0 there are 44, in these groups:
+
+- **Direct product queries** (`MenuPayloadBuilder`, `MenuRenderer`, `ProductQuery`): one prepared query per menu instead of a `WP_Query` per category. IDs go through `prepare()` with a generated `%d` list, which needs `InterpolatedNotPrepared` + `UnfinishedPrepare` ignores.
+- **Shortcode lookups** (`Dashboard`, `HealthCheck`) and **uninstall cleanup**: no WordPress API to search post content or delete transients by prefix.
+- **Template variables** (`templates/`, module `views/`): included inside a method, so not globals (`NonPrefixedVariableFound`, file-level).
+- **WooCommerce's own filters** applied in `templates/cart/cart-contents.php` (`NonPrefixedHooknameFound`).
+- **Page-slug and routing reads of `$_GET`/`$_POST`** before handlers that check their own nonce; **cart context** read inside WooCommerce's add-to-cart request.
+- **`current_time( 'timestamp' )`** in `MenuRulesEngine`: the engine works on local WordPress timestamps read back with `gmdate()`.
+- **`tax_query`** on admin-only product pickers.
+
+Before a release, check every suppression still covers a real finding (remove one code at a time and re-run PHPCS; a temp copy must not start with a dot, or PHPCS skips it).
 
 ## Shared conventions across the Unstoppable Solutions org
 

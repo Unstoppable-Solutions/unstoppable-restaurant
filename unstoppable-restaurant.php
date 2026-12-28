@@ -1,9 +1,9 @@
 <?php
 /**
  * Plugin Name: Unstoppable Restaurant for WooCommerce
- * Plugin URI: https://unstoppablesolutions.app/plugins/unstoppable-restaurant
+ * Plugin URI: https://github.com/Unstoppable-Solutions/unstoppable-restaurant
  * Description: A next-generation WooCommerce restaurant and food ordering platform with menu layouts, a cart drawer and conversational modifiers.
- * Version: 2.18.22
+ * Version: 2.19.0
  * Author: Unstoppable Solutions
  * Author URI: https://unstoppablesolutions.app
  * License: GPL-2.0-or-later
@@ -13,7 +13,7 @@
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * WC requires at least: 7.0
- * WC tested up to: 9.5
+ * WC tested up to: 11.4
  * Requires Plugins: woocommerce
  *
  * @package Unstoppable_Restaurant
@@ -29,7 +29,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * Using URST_ prefix (Unstoppable ReSTaurant) - 4+ characters, unique.
  */
-define( 'URST_VERSION', '2.18.22' );
+define( 'URST_VERSION', '2.19.0' );
 define( 'URST_PLUGIN_FILE', __FILE__ );
 define( 'URST_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'URST_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -250,12 +250,17 @@ final class Unstoppable_Restaurant {
 	}
 
 	/**
-	 * Declare HPOS compatibility.
+	 * Declare compatibility with WooCommerce order storage (HPOS) and the block cart/checkout.
 	 */
 	public function declare_hpos_compatibility() {
 		if ( class_exists( '\Automattic\WooCommerce\Utilities\FeaturesUtil' ) ) {
 			\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility(
 				'custom_order_tables',
+				URST_PLUGIN_FILE,
+				true
+			);
+			\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility(
+				'cart_checkout_blocks',
 				URST_PLUGIN_FILE,
 				true
 			);

@@ -49,7 +49,72 @@ class Dashboard {
 	 */
 	public function init() {
 		add_action( 'admin_menu', array( $this, 'register_menu' ), 9 );
+		add_action( 'admin_menu', array( $this, 'order_submenu' ), 999 );
+		add_filter( 'admin_footer_text', array( $this, 'footer_review_link' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
+	}
+
+	/**
+	 * A quiet review link in the footer of the plugin's own screens.
+	 *
+	 * Used instead of a review notice: it never appears on other screens,
+	 * never pops up, and needs nothing dismissed.
+	 *
+	 * @param string $text Existing footer text.
+	 * @return string
+	 */
+	public function footer_review_link( $text ) {
+		if ( ! \Unstoppable\Restaurant\Core\Assets::is_plugin_screen() ) {
+			return $text;
+		}
+
+		return sprintf(
+			/* translators: %s: link to the plugin's review page on WordPress.org */
+			esc_html__( 'Enjoying Unstoppable Restaurant? %s helps other restaurants find it.', 'unstoppable-restaurant' ),
+			sprintf(
+				'<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>',
+				esc_url( 'https://wordpress.org/support/plugin/unstoppable-restaurant/reviews/#new-post' ),
+				esc_html__( 'A review on WordPress.org', 'unstoppable-restaurant' )
+			)
+		);
+	}
+
+	/**
+	 * Put the Restaurant submenu in setup order.
+	 *
+	 * Screens register on different hooks, so their natural order is arbitrary.
+	 * Items added by other plugins (such as Pro) keep their order after these.
+	 */
+	public function order_submenu() {
+		global $submenu;
+
+		if ( empty( $submenu['unstoppable-restaurant'] ) ) {
+			return;
+		}
+
+		$order = array(
+			'unstoppable-restaurant',
+			'urst-menus',
+			'edit.php?post_type=ur_modifier_flow',
+			'urst-appearance',
+			'urst-schedule',
+			'urst-sorting',
+		);
+
+		$known = array();
+		$other = array();
+		foreach ( $submenu['unstoppable-restaurant'] as $item ) {
+			$position = array_search( $item[2], $order, true );
+			if ( false === $position ) {
+				$other[] = $item;
+			} else {
+				$known[ $position ] = $item;
+			}
+		}
+		ksort( $known );
+
+		// Reordering our own top-level menu's items; WordPress has no API for submenu order.
+		$submenu['unstoppable-restaurant'] = array_merge( array_values( $known ), $other ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
 	}
 
 	/**

@@ -56,7 +56,7 @@ $flow_json = wp_json_encode(
 			<span class="ur-modifier-flow__progress-text" data-ur-progress-text>
 				<?php
 				printf(
-					/* translators: 1: current step, 2: total steps */
+					/* translators: 1: current step number, 2: total number of steps */
 					esc_html__( 'Step %1$d of %2$d', 'unstoppable-restaurant' ),
 					1,
 					absint( $total_steps )

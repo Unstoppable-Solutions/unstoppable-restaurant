@@ -38,3 +38,5 @@ wp-cli.local.yml
 LICENSE
 LICENSE.txt
 docs
+.wordpress-org
+phpcs.xml.dist

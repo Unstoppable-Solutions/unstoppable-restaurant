@@ -1,0 +1,1793 @@
+# Copyright (C) 2026 Unstoppable Solutions
+# This file is distributed under the GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Project-Id-Version: Unstoppable Restaurant for WooCommerce 2.19.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/unstoppable-restaurant\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-28T00:46:42+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.11.0\n"
+"X-Domain: unstoppable-restaurant\n"
+
+#. Plugin Name of the plugin
+#: unstoppable-restaurant.php
+msgid "Unstoppable Restaurant for WooCommerce"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: unstoppable-restaurant.php
+msgid "https://github.com/Unstoppable-Solutions/unstoppable-restaurant"
+msgstr ""
+
+#. Description of the plugin
+#: unstoppable-restaurant.php
+msgid "A next-generation WooCommerce restaurant and food ordering platform with menu layouts, a cart drawer and conversational modifiers."
+msgstr ""
+
+#. Author of the plugin
+#: unstoppable-restaurant.php
+msgid "Unstoppable Solutions"
+msgstr ""
+
+#. Author URI of the plugin
+#: unstoppable-restaurant.php
+msgid "https://unstoppablesolutions.app"
+msgstr ""
+
+#: includes/Admin/Admin_Notices.php:126
+msgid "Thanks for installing! Get started by configuring your settings and adding the menu to a page."
+msgstr ""
+
+#: includes/Admin/Admin_Notices.php:128
+msgid "Set Up Your Menu"
+msgstr ""
+
+#: includes/Admin/Admin_Notices.php:141
+msgid "Invalid security token."
+msgstr ""
+
+#: includes/Admin/Admin_Notices.php:146
+#: includes/Menu/Admin/MenuAdminPage.php:163
+#: includes/Menu/Admin/MenuAdminPage.php:362
+#: includes/Modules/Sorting/Sorting.php:201
+#: includes/Modules/Sorting/Sorting.php:222
+#: includes/Modules/Sorting/Sorting.php:248
+msgid "Permission denied."
+msgstr ""
+
+#: includes/Admin/Admin_Notices.php:152
+msgid "Invalid notice."
+msgstr ""
+
+#: includes/Admin/Admin_Notices.php:158
+msgid "Invalid notice type."
+msgstr ""
+
+#. translators: %s: link to the plugin's review page on WordPress.org
+#: includes/Admin/Dashboard.php:73
+msgid "Enjoying Unstoppable Restaurant? %s helps other restaurants find it."
+msgstr ""
+
+#: includes/Admin/Dashboard.php:77
+msgid "A review on WordPress.org"
+msgstr ""
+
+#: includes/Admin/Dashboard.php:126
+#: includes/Admin/Dashboard.php:127
+#: includes/Admin/Dashboard.php:203
+msgid "Restaurant"
+msgstr ""
+
+#: includes/Admin/Dashboard.php:138
+#: includes/Admin/Dashboard.php:139
+msgid "Dashboard"
+msgstr ""
+
+#: includes/Admin/Dashboard.php:190
+msgid "Copied to clipboard!"
+msgstr ""
+
+#: includes/Admin/Dashboard.php:234
+msgid "None"
+msgstr ""
+
+#: includes/Admin/Dashboard.php:356
+msgid "No menus configured. Create your first menu to start accepting orders."
+msgstr ""
+
+#. translators: 1: menu name, 2: time window
+#: includes/Admin/Dashboard.php:369
+msgid "Active Menu: %1$s (%2$s)"
+msgstr ""
+
+#. translators: %s: menu name
+#: includes/Admin/Dashboard.php:376
+msgid "Active Menu: %s"
+msgstr ""
+
+#: includes/Admin/Dashboard.php:383
+msgid "No menu is currently active. Check your scheduling rules."
+msgstr ""
+
+#. translators: 1: number of menus, 2: number of menus with scheduling rules
+#: includes/Admin/Dashboard.php:394
+msgid "%1$d menus configured, %2$d with scheduling rules"
+msgstr ""
+
+#. translators: %d: number of menus
+#: includes/Admin/Dashboard.php:401
+msgid "%d menu configured"
+msgid_plural "%d menus configured"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/Admin/Dashboard.php:411
+msgid "Multiple menus but no scheduling rules. Only one menu will display."
+msgstr ""
+
+#. translators: 1: number of sections, 2: number of menus
+#: includes/Admin/Dashboard.php:422
+msgid "%1$d section configured on %2$d menu"
+msgid_plural "%1$d sections configured across %2$d menus"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of modifier groups
+#: includes/Admin/Dashboard.php:441
+msgid "%d modifier group ready for products"
+msgid_plural "%d modifier groups ready for products"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of product labels
+#: includes/Admin/Dashboard.php:459
+msgid "%d product label available"
+msgid_plural "%d product labels available"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/Admin/Dashboard.php:484
+msgid "Restaurant Control Center"
+msgstr ""
+
+#: includes/Admin/Dashboard.php:486
+msgid "Manage your online ordering experience"
+msgstr ""
+
+#: includes/Admin/Dashboard.php:493
+msgid "LIVE"
+msgstr ""
+
+#: includes/Admin/Dashboard.php:493
+msgid "PAUSED"
+msgstr ""
+
+#. translators: %s: active menu name
+#: includes/Admin/Dashboard.php:502
+msgid "Active: %s"
+msgstr ""
+
+#. translators: %s: channel name
+#: includes/Admin/Dashboard.php:512
+msgid "Channel: %s"
+msgstr ""
+
+#: includes/Admin/Dashboard.php:536
+msgid "Restaurant Insights"
+msgstr ""
+
+#: includes/Admin/Dashboard.php:563
+#: includes/Menu/Admin/MenuAdminPage.php:66
+#: includes/Menu/Admin/MenuAdminPage.php:67
+#: includes/Menu/Admin/MenuAdminPage.php:437
+msgid "Menus"
+msgstr ""
+
+#. translators: %d: number of menus
+#: includes/Admin/Dashboard.php:567
+msgid "%d menu"
+msgid_plural "%d menus"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/Admin/Dashboard.php:570
+msgid "Create and manage your restaurant menus, categories, and sections."
+msgstr ""
+
+#: includes/Admin/Dashboard.php:574
+msgid "Manage Menus"
+msgstr ""
+
+#: includes/Admin/Dashboard.php:585
+#: includes/Modules/Scheduling/Scheduling.php:46
+msgid "Scheduling"
+msgstr ""
+
+#: includes/Admin/Dashboard.php:589
+msgid "Rules Active"
+msgstr ""
+
+#: includes/Admin/Dashboard.php:591
+msgid "No Rules"
+msgstr ""
+
+#: includes/Admin/Dashboard.php:595
+msgid "Set up time-based menu switching for breakfast, lunch, dinner, etc."
+msgstr ""
+
+#: includes/Admin/Dashboard.php:599
+msgid "Edit Schedule"
+msgstr ""
+
+#: includes/Admin/Dashboard.php:610
+msgid "Ordering Experience"
+msgstr ""
+
+#. translators: %d: number of modifier groups
+#: includes/Admin/Dashboard.php:614
+msgid "%d modifier group"
+msgid_plural "%d modifier groups"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/Admin/Dashboard.php:617
+msgid "Configure product modifiers, cart drawer, and product modals."
+msgstr ""
+
+#: includes/Admin/Dashboard.php:621
+msgid "Configure"
+msgstr ""
+
+#: includes/Admin/Dashboard.php:632
+#: includes/Admin/Settings.php:69
+#: includes/Admin/Settings.php:70
+#: includes/Admin/Settings.php:217
+msgid "Appearance"
+msgstr ""
+
+#. translators: %d: number of labels
+#: includes/Admin/Dashboard.php:636
+msgid "%d product label"
+msgid_plural "%d product labels"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/Admin/Dashboard.php:639
+msgid "Customize layouts, colors, product labels, and display settings."
+msgstr ""
+
+#: includes/Admin/Dashboard.php:643
+msgid "Customize"
+msgstr ""
+
+#: includes/Admin/Dashboard.php:655
+msgid "Quick Actions"
+msgstr ""
+
+#: includes/Admin/Dashboard.php:661
+msgid "Shortcodes"
+msgstr ""
+
+#: includes/Admin/Dashboard.php:662
+msgid "Copy shortcodes to display menus on any page."
+msgstr ""
+
+#: includes/Admin/Dashboard.php:674
+#: includes/Menu/MenuPostType.php:73
+msgid "View Menu"
+msgstr ""
+
+#: includes/Admin/Dashboard.php:675
+msgid "Preview your menu on the frontend."
+msgstr ""
+
+#: includes/Admin/Dashboard.php:681
+msgid "Open Menu"
+msgstr ""
+
+#: includes/Admin/Dashboard.php:685
+msgid "Add shortcode to a page first."
+msgstr ""
+
+#: includes/Admin/Dashboard.php:692
+msgid "Documentation"
+msgstr ""
+
+#: includes/Admin/Dashboard.php:693
+msgid "Learn how to get the most out of Unstoppable Restaurant."
+msgstr ""
+
+#: includes/Admin/Dashboard.php:695
+msgid "Read Docs"
+msgstr ""
+
+#: includes/Admin/Dashboard.php:703
+msgid "Diagnostics"
+msgstr ""
+
+#: includes/Admin/Dashboard.php:704
+msgid "System info and troubleshooting tools."
+msgstr ""
+
+#: includes/Admin/Dashboard.php:706
+msgid "View Info"
+msgstr ""
+
+#: includes/Admin/Dashboard.php:726
+msgid "Plugin Version"
+msgstr ""
+
+#: includes/Admin/Dashboard.php:730
+msgid "WordPress Version"
+msgstr ""
+
+#: includes/Admin/Dashboard.php:734
+msgid "WooCommerce Version"
+msgstr ""
+
+#: includes/Admin/Dashboard.php:735
+msgid "Not installed"
+msgstr ""
+
+#: includes/Admin/Dashboard.php:738
+msgid "PHP Version"
+msgstr ""
+
+#: includes/Admin/Dashboard.php:742
+msgid "Active Theme"
+msgstr ""
+
+#: includes/Admin/Dashboard.php:746
+msgid "Total Menus"
+msgstr ""
+
+#: includes/Admin/HealthCheck.php:118
+msgid "WooCommerce is not active. Unstoppable Restaurant requires WooCommerce to function."
+msgstr ""
+
+#: includes/Admin/HealthCheck.php:120
+msgid "Manage Plugins"
+msgstr ""
+
+#: includes/Admin/HealthCheck.php:137
+msgid "No menus configured. Create your first menu to start displaying products."
+msgstr ""
+
+#: includes/Admin/HealthCheck.php:139
+#: includes/Menu/Admin/MenuAdminPage.php:868
+msgid "Create Menu"
+msgstr ""
+
+#. translators: %s: menu name
+#: includes/Admin/HealthCheck.php:154
+msgid "Menu \"%s\" has no categories selected. It will show all product categories."
+msgstr ""
+
+#. translators: 1: number of empty sections, 2: menu name
+#: includes/Admin/HealthCheck.php:175
+msgid "Menu \"%2$s\" has %1$d empty section."
+msgid_plural "Menu \"%2$s\" has %1$d empty sections."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/Admin/HealthCheck.php:196
+msgid "No menu is currently active. Check your scheduling rules or ensure at least one menu is set as default."
+msgstr ""
+
+#: includes/Admin/HealthCheck.php:198
+msgid "Check Menus"
+msgstr ""
+
+#: includes/Admin/HealthCheck.php:220
+msgid "No products found. Add products to WooCommerce to display them in your menu."
+msgstr ""
+
+#: includes/Admin/HealthCheck.php:222
+msgid "Add Products"
+msgstr ""
+
+#: includes/Admin/HealthCheck.php:250
+msgid "Menu shortcode not found on any page. Add [unstoppable_menu] to a page to display your menu."
+msgstr ""
+
+#: includes/Admin/HealthCheck.php:252
+msgid "Create Page"
+msgstr ""
+
+#. translators: %d: number of menus
+#: includes/Admin/HealthCheck.php:284
+msgid "You have %d menus but no scheduling rules. Only the default menu will display. Consider adding time-based rules for automatic menu switching."
+msgstr ""
+
+#: includes/Admin/HealthCheck.php:288
+msgid "Configure Scheduling"
+msgstr ""
+
+#: includes/Admin/HealthCheck.php:343
+msgid "Unstoppable Restaurant"
+msgstr ""
+
+#: includes/Admin/Settings.php:219
+msgid "Customize your restaurant menu layout and display settings."
+msgstr ""
+
+#: includes/Admin/Settings.php:234
+msgid "Menu Layout"
+msgstr ""
+
+#: includes/Admin/Settings.php:237
+msgid "The default layout for your menus. A menu can use a different layout: choose it on that menu's edit screen under Restaurant > Menus."
+msgstr ""
+
+#: includes/Admin/Settings.php:259
+msgid "Display Settings"
+msgstr ""
+
+#: includes/Admin/Settings.php:266
+msgid "Categories to Display"
+msgstr ""
+
+#: includes/Admin/Settings.php:269
+msgid "Leave all unchecked to show all categories."
+msgstr ""
+
+#: includes/Admin/Settings.php:288
+msgid "Display Options"
+msgstr ""
+
+#: includes/Admin/Settings.php:291
+msgid "Show product images"
+msgstr ""
+
+#: includes/Admin/Settings.php:301
+msgid "Show prices"
+msgstr ""
+
+#: includes/Admin/Settings.php:311
+msgid "Show short descriptions"
+msgstr ""
+
+#: includes/Admin/Settings.php:325
+msgid "Brand Colors"
+msgstr ""
+
+#: includes/Admin/Settings.php:328
+msgid "Primary"
+msgstr ""
+
+#: includes/Admin/Settings.php:337
+msgid "Accent"
+msgstr ""
+
+#: includes/Admin/Settings.php:351
+msgid "Save Settings"
+msgstr ""
+
+#: includes/Admin/Settings.php:354
+#: includes/Modules/Sorting/views/admin-sorting.php:63
+msgid "Saved"
+msgstr ""
+
+#: includes/Admin/Settings.php:369
+msgid "Quick Start"
+msgstr ""
+
+#: includes/Admin/Settings.php:372
+msgid "Add your menu to any page using:"
+msgstr ""
+
+#: includes/Admin/Settings.php:383
+msgid "Need Help?"
+msgstr ""
+
+#: includes/Admin/Settings.php:385
+msgid "Check out our documentation for setup guides, tutorials, and troubleshooting tips."
+msgstr ""
+
+#: includes/Admin/Settings.php:387
+msgid "View Documentation"
+msgstr ""
+
+#: includes/Core/Assets.php:139
+msgid "Enter group label..."
+msgstr ""
+
+#: includes/Core/Assets.php:140
+msgid "Add Option"
+msgstr ""
+
+#: includes/Core/Assets.php:141
+msgid "Are you sure you want to delete this?"
+msgstr ""
+
+#: includes/Core/Assets.php:142
+msgid "Saving..."
+msgstr ""
+
+#: includes/Core/Assets.php:143
+msgid "Saved!"
+msgstr ""
+
+#: includes/Core/Assets.php:144
+msgid "An error occurred."
+msgstr ""
+
+#: includes/Core/Assets.php:145
+msgid "Group title (e.g., Choose your size)"
+msgstr ""
+
+#: includes/Core/Assets.php:146
+msgid "Remove group"
+msgstr ""
+
+#: includes/Core/Assets.php:147
+msgid "Remove this modifier group?"
+msgstr ""
+
+#: includes/Core/Assets.php:148
+msgid "Single selection (radio)"
+msgstr ""
+
+#: includes/Core/Assets.php:149
+msgid "Multiple selection (checkbox)"
+msgstr ""
+
+#: includes/Core/Assets.php:150
+#: templates/modifiers/flow.php:87
+msgid "Required"
+msgstr ""
+
+#: includes/Core/Assets.php:151
+msgid "Min:"
+msgstr ""
+
+#: includes/Core/Assets.php:152
+msgid "Max:"
+msgstr ""
+
+#: includes/Core/Assets.php:153
+msgid "Option Label"
+msgstr ""
+
+#: includes/Core/Assets.php:154
+msgid "Price +/-"
+msgstr ""
+
+#: includes/Core/Assets.php:155
+msgid "Kitchen Label"
+msgstr ""
+
+#: includes/Core/Assets.php:156
+#: includes/Menu/Admin/MenuAdminPage.php:477
+msgid "Default"
+msgstr ""
+
+#: includes/Core/Assets.php:157
+msgid "+ Add Option"
+msgstr ""
+
+#: includes/Core/Assets.php:158
+msgid "Option name"
+msgstr ""
+
+#: includes/Core/Assets.php:159
+msgid "Short text"
+msgstr ""
+
+#: includes/Core/Assets.php:160
+#: includes/Modules/Scheduling/views/admin-schedule.php:115
+msgid "Remove"
+msgstr ""
+
+#: includes/Core/Assets.php:161
+#: includes/Modules/Scheduling/views/admin-schedule.php:49
+msgid "At least one service type must be enabled."
+msgstr ""
+
+#: includes/Core/Assets.php:209
+msgid "Added!"
+msgstr ""
+
+#. translators: 1: current step number, 2: total number of steps
+#: includes/Core/Assets.php:211
+#: templates/modifiers/flow.php:60
+msgid "Step %1$d of %2$d"
+msgstr ""
+
+#: includes/Core/Assets.php:212
+#: templates/modal/product-modal.php:183
+msgid "Add to Order"
+msgstr ""
+
+#: includes/Core/Assets.php:213
+msgid "View Order"
+msgstr ""
+
+#: includes/Core/Assets.php:214
+#: templates/cart/drawer.php:85
+msgid "Checkout"
+msgstr ""
+
+#: includes/Core/Assets.php:215
+#: templates/cart/cart-contents.php:29
+msgid "Your order is empty"
+msgstr ""
+
+#: includes/Core/Assets.php:216
+#: templates/cart/cart-contents.php:30
+msgid "Browse the menu to get started"
+msgstr ""
+
+#: includes/Core/Assets.php:219
+msgid "Sold out"
+msgstr ""
+
+#: includes/Core/Assets.php:220
+#: templates/layouts/minimal.php:122
+#: templates/layouts/partials/product-card.php:160
+#: templates/layouts/partials/product-card.php:169
+msgid "Sold Out"
+msgstr ""
+
+#: includes/Core/Assets.php:223
+#: includes/Modules/Sorting/Sorting.php:102
+msgid "Loading..."
+msgstr ""
+
+#: includes/Core/Assets.php:224
+msgid "Oops! Something went wrong. Please try again."
+msgstr ""
+
+#: includes/Core/Assets.php:227
+msgid "Continue"
+msgstr ""
+
+#: includes/Core/Assets.php:228
+#: includes/Modules/Sorting/views/admin-sorting.php:46
+#: templates/modifiers/flow.php:186
+msgid "Back"
+msgstr ""
+
+#: includes/Core/Assets.php:229
+msgid "Please make a selection to continue."
+msgstr ""
+
+#. translators: %d: minimum number of options
+#: includes/Core/Assets.php:231
+msgid "Please select at least %d option(s)."
+msgstr ""
+
+#. translators: %d: maximum number of options
+#: includes/Core/Assets.php:233
+msgid "You can select up to %d option(s)."
+msgstr ""
+
+#: includes/Core/Assets.php:236
+msgid "We're currently closed for orders."
+msgstr ""
+
+#. translators: %s: opening time
+#: includes/Core/Assets.php:238
+msgid "Opens at %s"
+msgstr ""
+
+#: includes/Core/LayoutRegistry.php:60
+msgid "Classic Menu"
+msgstr ""
+
+#: includes/Core/LayoutRegistry.php:61
+msgid "Categories listed vertically with sidebar navigation on desktop, dropdown on mobile."
+msgstr ""
+
+#: includes/Core/LayoutRegistry.php:72
+msgid "Modern Tabs"
+msgstr ""
+
+#: includes/Core/LayoutRegistry.php:73
+msgid "Sticky horizontal tabs with smooth scroll navigation and active state highlighting."
+msgstr ""
+
+#: includes/Core/LayoutRegistry.php:84
+msgid "Minimal (Lightweight)"
+msgstr ""
+
+#: includes/Core/LayoutRegistry.php:85
+msgid "Ultra-lightweight layout with inline CSS. Shows one category at a time. Best for sites with many products."
+msgstr ""
+
+#. translators: %s: layout ID or "unknown"
+#: includes/Core/LayoutRegistry.php:123
+msgid "Layout \"%s\" is missing an id, label or template."
+msgstr ""
+
+#. translators: %s: layout ID
+#: includes/Core/LayoutRegistry.php:139
+msgid "Layout \"%s\" is already registered."
+msgstr ""
+
+#. translators: %s: template file name
+#: includes/Core/TemplateLoader.php:108
+msgid "Template not found: %s"
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:108
+msgid "Remove this section?"
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:109
+msgid "Please select a date and time to test."
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:110
+msgid "Scheduling is disabled - menu always active"
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:111
+msgid "Not active on this day of week"
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:112
+msgid "Outside time window"
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:113
+msgid "Before start date"
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:114
+msgid "After end date"
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:115
+msgid "All rules satisfied"
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:116
+msgid "✓ ACTIVE"
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:117
+msgid "✗ INACTIVE"
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:158
+#: includes/Menu/Admin/MenuAdminPage.php:357
+#: includes/Modules/CartDrawer/CartDrawer.php:127
+#: includes/Modules/CartDrawer/CartDrawer.php:151
+#: includes/Modules/CartDrawer/CartDrawer.php:175
+#: includes/Modules/CartDrawer/CartDrawer.php:238
+#: includes/Modules/CartDrawer/CartDrawer.php:267
+#: includes/Modules/Modifiers/Modifiers.php:213
+#: includes/Modules/Modifiers/Modifiers.php:246
+#: includes/Modules/ProductModal/ProductModal.php:100
+#: includes/Modules/Scheduling/Scheduling.php:364
+#: includes/Modules/Sorting/Sorting.php:197
+#: includes/Modules/Sorting/Sorting.php:218
+#: includes/Modules/Sorting/Sorting.php:244
+msgid "Security check failed."
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:194
+msgid "Menu name is required."
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:227
+msgid "Menu updated."
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:231
+msgid "Menu created."
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:368
+msgid "Cannot delete the default menu."
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:398
+msgid "Menu saved successfully."
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:401
+msgid "Menu deleted."
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:414
+msgid "Menu not found."
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:439
+#: includes/Menu/MenuPostType.php:69
+msgid "Add New"
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:446
+msgid "Name"
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:447
+#: includes/Menu/Admin/MenuAdminPage.php:566
+msgid "Slug"
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:448
+#: includes/Menu/Admin/MenuAdminPage.php:583
+msgid "Layout"
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:449
+#: includes/Menu/Admin/MenuAdminPage.php:625
+#: includes/Modules/Sorting/views/admin-sorting.php:23
+#: templates/admin/modifier-assignments.php:64
+msgid "Categories"
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:450
+msgid "Shortcode"
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:456
+msgid "No menus found."
+msgstr ""
+
+#. translators: %d: number of categories
+#: includes/Menu/Admin/MenuAdminPage.php:467
+msgid "%d category"
+msgid_plural "%d categories"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of categories
+#: includes/Menu/Admin/MenuAdminPage.php:467
+msgid "All"
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:483
+msgid "Edit"
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:488
+msgid "Delete this menu?"
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:489
+msgid "Delete"
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:522
+#: includes/Menu/MenuPostType.php:70
+msgid "Add New Menu"
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:522
+#: includes/Menu/MenuPostType.php:71
+msgid "Edit Menu"
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:543
+msgid "← Back to List"
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:555
+msgid "Menu Name"
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:560
+msgid "A descriptive name for this menu."
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:573
+msgid "URL-friendly identifier. Leave blank to auto-generate."
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:575
+msgid "The default menu slug cannot be changed."
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:595
+msgid "Use site default"
+msgstr ""
+
+#. translators: %s: name of the layout chosen in Restaurant > Appearance
+#: includes/Menu/Admin/MenuAdminPage.php:600
+msgid "Follows Restaurant > Appearance (currently %s)."
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:629
+msgid "Select categories to include. Drag to reorder. Leave empty for all categories."
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:635
+msgid "Available"
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:660
+msgid "Selected (drag to reorder)"
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:680
+msgid "No product categories found."
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:688
+msgid "Menu Sections"
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:692
+msgid "Optional: Group products into custom sections. If no sections are defined, products will be grouped by category."
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:711
+msgid "Add Section"
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:726
+msgid "Scheduling Rules"
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:729
+msgid "Control when this menu is active. Leave all options empty for an always-active menu."
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:743
+#: includes/Modules/Scheduling/Scheduling.php:261
+msgid "Sunday"
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:744
+#: includes/Modules/Scheduling/Scheduling.php:262
+msgid "Monday"
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:745
+#: includes/Modules/Scheduling/Scheduling.php:263
+msgid "Tuesday"
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:746
+#: includes/Modules/Scheduling/Scheduling.php:264
+msgid "Wednesday"
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:747
+#: includes/Modules/Scheduling/Scheduling.php:265
+msgid "Thursday"
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:748
+#: includes/Modules/Scheduling/Scheduling.php:266
+msgid "Friday"
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:749
+#: includes/Modules/Scheduling/Scheduling.php:267
+msgid "Saturday"
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:756
+msgid "Enable Scheduling"
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:764
+msgid "Use scheduling rules for this menu"
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:766
+msgid "When enabled, this menu will only be active when ALL rules below are satisfied."
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:772
+msgid "Priority"
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:777
+msgid "Lower number = higher priority. When multiple menus are active, the highest priority menu is shown first. Default: 10"
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:783
+msgid "Days of Week"
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:794
+msgid "Select days when this menu should be active. Leave all unchecked for every day."
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:800
+msgid "Time Window"
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:806
+#: includes/Menu/Admin/MenuAdminPage.php:832
+msgid "to"
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:810
+msgid "Active only during this time range. Leave empty for all day. Example: 11:00 to 15:00 for lunch menu."
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:814
+msgid "Presets:"
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:815
+msgid "Breakfast"
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:816
+msgid "Lunch"
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:817
+msgid "Dinner"
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:818
+msgid "Late Night"
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:819
+msgid "All Day"
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:826
+msgid "Date Range"
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:836
+msgid "Active only during this date range. Leave empty for no date restrictions. Useful for seasonal menus."
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:843
+msgid "Preview Schedule"
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:850
+msgid "Test"
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:853
+msgid "Use current time"
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:860
+msgid "Test if this menu would be active at a specific date and time."
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:868
+msgid "Save Changes"
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:891
+msgid "Drag to reorder"
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:896
+msgid "Section name"
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:899
+msgid "Expand/Collapse"
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:902
+msgid "Remove section"
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:908
+msgid "Products:"
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:912
+msgid "Select products..."
+msgstr ""
+
+#: includes/Menu/Admin/MenuAdminPage.php:922
+msgid "Select products to include in this section. Hold Ctrl/Cmd to select multiple."
+msgstr ""
+
+#: includes/Menu/MenuCartIntegration.php:303
+msgid "Menu:"
+msgstr ""
+
+#: includes/Menu/MenuCartIntegration.php:305
+msgid "default"
+msgstr ""
+
+#: includes/Menu/MenuPostType.php:66
+msgctxt "Post type general name"
+msgid "Menus"
+msgstr ""
+
+#: includes/Menu/MenuPostType.php:67
+msgctxt "Post type singular name"
+msgid "Menu"
+msgstr ""
+
+#: includes/Menu/MenuPostType.php:68
+msgctxt "Admin Menu text"
+msgid "Menus"
+msgstr ""
+
+#: includes/Menu/MenuPostType.php:72
+msgid "New Menu"
+msgstr ""
+
+#: includes/Menu/MenuPostType.php:74
+msgid "Search Menus"
+msgstr ""
+
+#: includes/Menu/MenuPostType.php:75
+msgid "No menus found"
+msgstr ""
+
+#: includes/Menu/MenuPostType.php:76
+msgid "No menus found in Trash"
+msgstr ""
+
+#: includes/Menu/MenuPostType.php:77
+msgid "All Menus"
+msgstr ""
+
+#: includes/Menu/MenuPostType.php:78
+msgid "Menu Archives"
+msgstr ""
+
+#: includes/Menu/MenuPostType.php:79
+msgid "Menu Attributes"
+msgstr ""
+
+#: includes/Menu/MenuPostType.php:80
+msgid "Insert into menu"
+msgstr ""
+
+#: includes/Menu/MenuPostType.php:81
+msgid "Uploaded to this menu"
+msgstr ""
+
+#: includes/Menu/MenuRepository.php:266
+msgid "Default Menu"
+msgstr ""
+
+#: includes/Menu/MenuRepository.php:268
+msgid "The default restaurant menu showing all categories."
+msgstr ""
+
+#: includes/Menu/MenuRulesEngine.php:129
+msgid "Menu is not published"
+msgstr ""
+
+#. translators: %s: day of the week
+#: includes/Menu/MenuRulesEngine.php:144
+msgid "Not available on %s"
+msgstr ""
+
+#: includes/Menu/MenuRulesEngine.php:148
+msgid "Outside scheduled hours"
+msgstr ""
+
+#: includes/Menu/MenuRulesEngine.php:152
+msgid "Outside date range"
+msgstr ""
+
+#: includes/Menu/MenuRulesEngine.php:349
+msgid "Not available for this channel"
+msgstr ""
+
+#. translators: %s: menu slug
+#: includes/Menu/MenuShortcode.php:131
+msgid "Menu \"%s\" not found."
+msgstr ""
+
+#: includes/Modules/CartDrawer/CartDrawer.php:45
+msgid "Cart Drawer"
+msgstr ""
+
+#: includes/Modules/CartDrawer/CartDrawer.php:188
+#: includes/Modules/Modifiers/Modifiers.php:219
+#: includes/Modules/ProductModal/ProductModal.php:108
+msgid "Invalid product."
+msgstr ""
+
+#: includes/Modules/CartDrawer/CartDrawer.php:216
+msgid "Could not add to cart."
+msgstr ""
+
+#: includes/Modules/CartDrawer/CartDrawer.php:223
+msgid "Added to cart!"
+msgstr ""
+
+#: includes/Modules/CartDrawer/CartDrawer.php:247
+#: includes/Modules/CartDrawer/CartDrawer.php:275
+msgid "Invalid cart item."
+msgstr ""
+
+#: includes/Modules/CartDrawer/CartDrawer.php:352
+msgid "Please choose your options."
+msgstr ""
+
+#: includes/Modules/Labels/Labels.php:54
+#: includes/Modules/Labels/Labels.php:208
+msgid "Product Labels"
+msgstr ""
+
+#: includes/Modules/Labels/Labels.php:143
+msgid "Spicy"
+msgstr ""
+
+#: includes/Modules/Labels/Labels.php:148
+msgid "Vegan"
+msgstr ""
+
+#: includes/Modules/Labels/Labels.php:153
+msgid "Vegetarian"
+msgstr ""
+
+#: includes/Modules/Labels/Labels.php:158
+msgid "Gluten-Free"
+msgstr ""
+
+#: includes/Modules/Labels/Labels.php:163
+msgid "Popular"
+msgstr ""
+
+#: includes/Modules/Labels/Labels.php:168
+msgid "New"
+msgstr ""
+
+#: includes/Modules/Labels/Labels.php:173
+msgid "Chef's Pick"
+msgstr ""
+
+#: includes/Modules/Labels/Labels.php:178
+msgid "Contains Nuts"
+msgstr ""
+
+#: includes/Modules/Labels/Labels.php:231
+msgid "Select labels to display on this product."
+msgstr ""
+
+#: includes/Modules/Layouts/Layouts.php:43
+msgid "Layouts"
+msgstr ""
+
+#: includes/Modules/Modifiers/ModifierCartData.php:237
+#: includes/Modules/Modifiers/ModifierEngine.php:483
+#: includes/Modules/Modifiers/Modifiers.php:357
+msgid "Note:"
+msgstr ""
+
+#: includes/Modules/Modifiers/ModifierCartData.php:271
+msgid "Options"
+msgstr ""
+
+#: includes/Modules/Modifiers/ModifierEngine.php:195
+#: includes/Modules/Modifiers/ModifierEngine.php:223
+msgid "Invalid group."
+msgstr ""
+
+#. translators: %d: maximum selections
+#: includes/Modules/Modifiers/ModifierEngine.php:242
+msgid "Maximum %d selections allowed."
+msgstr ""
+
+#. translators: %s: group label
+#: includes/Modules/Modifiers/ModifierGroup.php:134
+msgid "Please make a selection for \"%s\"."
+msgstr ""
+
+#. translators: %s: group label
+#: includes/Modules/Modifiers/ModifierGroup.php:146
+msgid "Please select only one option for \"%s\"."
+msgstr ""
+
+#. translators: 1: minimum count, 2: group label
+#: includes/Modules/Modifiers/ModifierGroup.php:159
+msgid "Please select at least %1$d option(s) for \"%2$s\"."
+msgstr ""
+
+#. translators: 1: maximum count, 2: group label
+#: includes/Modules/Modifiers/ModifierGroup.php:171
+msgid "Please select no more than %1$d option(s) for \"%2$s\"."
+msgstr ""
+
+#: includes/Modules/Modifiers/ModifierGroup.php:185
+msgid "Invalid selection."
+msgstr ""
+
+#: includes/Modules/Modifiers/Modifiers.php:50
+msgid "Conversational Modifiers"
+msgstr ""
+
+#: includes/Modules/Modifiers/Modifiers.php:108
+#: includes/Modules/Modifiers/Modifiers.php:118
+#: includes/Modules/Modifiers/Modifiers.php:135
+msgid "Modifier Flows"
+msgstr ""
+
+#: includes/Modules/Modifiers/Modifiers.php:109
+msgid "Modifier Flow"
+msgstr ""
+
+#: includes/Modules/Modifiers/Modifiers.php:110
+msgid "Add Flow"
+msgstr ""
+
+#: includes/Modules/Modifiers/Modifiers.php:111
+msgid "Add New Modifier Flow"
+msgstr ""
+
+#: includes/Modules/Modifiers/Modifiers.php:112
+msgid "Edit Modifier Flow"
+msgstr ""
+
+#: includes/Modules/Modifiers/Modifiers.php:113
+msgid "New Modifier Flow"
+msgstr ""
+
+#: includes/Modules/Modifiers/Modifiers.php:114
+msgid "View Modifier Flow"
+msgstr ""
+
+#: includes/Modules/Modifiers/Modifiers.php:115
+msgid "Search Modifier Flows"
+msgstr ""
+
+#: includes/Modules/Modifiers/Modifiers.php:116
+msgid "No modifier flows found."
+msgstr ""
+
+#: includes/Modules/Modifiers/Modifiers.php:117
+msgid "No modifier flows found in Trash."
+msgstr ""
+
+#: includes/Modules/Modifiers/Modifiers.php:136
+msgid "Modifiers"
+msgstr ""
+
+#: includes/Modules/Modifiers/Modifiers.php:167
+msgid "Modifier Flow Warnings:"
+msgstr ""
+
+#: includes/Modules/Modifiers/Modifiers.php:256
+msgid "No modifier flow found."
+msgstr ""
+
+#: includes/Modules/Modifiers/Modifiers.php:321
+#: includes/Modules/Modifiers/Modifiers.php:412
+msgid "Special Instructions"
+msgstr ""
+
+#: includes/Modules/Modifiers/Modifiers.php:464
+msgid "Modifier Groups"
+msgstr ""
+
+#: includes/Modules/Modifiers/Modifiers.php:473
+msgid "Assign to Products"
+msgstr ""
+
+#. translators: %d: modifier group number
+#: includes/Modules/Modifiers/Modifiers.php:652
+msgid "Group %d"
+msgstr ""
+
+#. translators: %s: group label
+#: includes/Modules/Modifiers/Modifiers.php:658
+msgid "\"%s\" is marked as required but has no options. Customers won't be able to complete the order."
+msgstr ""
+
+#. translators: %d: group number
+#: includes/Modules/Modifiers/Modifiers.php:667
+msgid "Group %d has no label. Consider adding a question like \"Choose your size\"."
+msgstr ""
+
+#. translators: 1: group label, 2: minimum selections, 3: maximum selections
+#: includes/Modules/Modifiers/Modifiers.php:679
+msgid "\"%1$s\" has minimum selections (%2$d) greater than maximum (%3$d). This will cause validation errors."
+msgstr ""
+
+#. translators: 1: group label, 2: min selections, 3: option count
+#: includes/Modules/Modifiers/Modifiers.php:691
+msgid "\"%1$s\" requires at least %2$d selection(s) but only has %3$d option(s)."
+msgstr ""
+
+#. translators: 1: option number, 2: group label
+#: includes/Modules/Modifiers/Modifiers.php:704
+msgid "Option %1$d in \"%2$s\" has no label."
+msgstr ""
+
+#: includes/Modules/ProductModal/ProductModal.php:43
+msgid "Product Modal"
+msgstr ""
+
+#: includes/Modules/ProductModal/ProductModal.php:114
+msgid "Product not found."
+msgstr ""
+
+#. translators: %s: closure reason
+#: includes/Modules/Scheduling/ScheduleManager.php:279
+msgid "We're closed today (%s)."
+msgstr ""
+
+#: includes/Modules/Scheduling/ScheduleManager.php:283
+msgid "We're closed today."
+msgstr ""
+
+#. translators: 1: day name, 2: time
+#: includes/Modules/Scheduling/ScheduleManager.php:289
+msgid "Orders reopen %1$s at %2$s."
+msgstr ""
+
+#. translators: 1: service type, 2: open time, 3: close time
+#: includes/Modules/Scheduling/ScheduleManager.php:306
+msgid "%1$s available today %2$s – %3$s"
+msgstr ""
+
+#. translators: %s: service type
+#: includes/Modules/Scheduling/ScheduleManager.php:315
+msgid "%s available now"
+msgstr ""
+
+#. translators: %s: time
+#: includes/Modules/Scheduling/ScheduleManager.php:330
+msgid "We're currently closed. Orders open at %s today."
+msgstr ""
+
+#. translators: 1: day name, 2: time
+#: includes/Modules/Scheduling/ScheduleManager.php:336
+msgid "We're currently closed. Orders reopen %1$s at %2$s."
+msgstr ""
+
+#: includes/Modules/Scheduling/ScheduleManager.php:343
+msgid "We're currently closed."
+msgstr ""
+
+#: includes/Modules/Scheduling/ScheduleManager.php:354
+#: includes/Modules/Scheduling/views/admin-schedule.php:42
+msgid "Pickup"
+msgstr ""
+
+#: includes/Modules/Scheduling/ScheduleManager.php:358
+#: includes/Modules/Scheduling/views/admin-schedule.php:47
+msgid "Delivery"
+msgstr ""
+
+#: includes/Modules/Scheduling/ScheduleManager.php:368
+msgid "Ordering"
+msgstr ""
+
+#: includes/Modules/Scheduling/Scheduling.php:100
+#: includes/Modules/Scheduling/Scheduling.php:101
+msgid "Schedule"
+msgstr ""
+
+#: includes/Modules/Scheduling/Scheduling.php:282
+msgid "Please select a date."
+msgstr ""
+
+#: includes/Modules/Scheduling/Scheduling.php:283
+msgid "Please select both start and end dates."
+msgstr ""
+
+#: includes/Modules/Scheduling/Scheduling.php:284
+msgid "End date must be after start date."
+msgstr ""
+
+#: includes/Modules/Scheduling/Scheduling.php:285
+#: includes/Modules/Scheduling/views/admin-schedule.php:162
+#: includes/Modules/Scheduling/views/admin-schedule.php:194
+msgid "Reason (optional)"
+msgstr ""
+
+#: includes/Modules/Scheduling/Scheduling.php:286
+#: includes/Modules/Scheduling/views/admin-schedule.php:142
+msgid "No closures scheduled."
+msgstr ""
+
+#: includes/Modules/Scheduling/views/admin-schedule.php:23
+msgid "Restaurant Schedule"
+msgstr ""
+
+#: includes/Modules/Scheduling/views/admin-schedule.php:32
+msgid "Service Types"
+msgstr ""
+
+#: includes/Modules/Scheduling/views/admin-schedule.php:33
+msgid "Select which ordering methods your restaurant offers."
+msgstr ""
+
+#: includes/Modules/Scheduling/views/admin-schedule.php:37
+msgid "Enabled Services"
+msgstr ""
+
+#: includes/Modules/Scheduling/views/admin-schedule.php:58
+msgid "Operating Hours"
+msgstr ""
+
+#: includes/Modules/Scheduling/views/admin-schedule.php:59
+msgid "Set when orders can be placed. Leave a day empty to mark it as closed."
+msgstr ""
+
+#: includes/Modules/Scheduling/views/admin-schedule.php:64
+msgid "Pickup Hours"
+msgstr ""
+
+#: includes/Modules/Scheduling/views/admin-schedule.php:67
+msgid "Delivery Hours"
+msgstr ""
+
+#: includes/Modules/Scheduling/views/admin-schedule.php:76
+msgid "Day"
+msgstr ""
+
+#: includes/Modules/Scheduling/views/admin-schedule.php:77
+msgid "Hours"
+msgstr ""
+
+#: includes/Modules/Scheduling/views/admin-schedule.php:105
+msgid "Open"
+msgstr ""
+
+#: includes/Modules/Scheduling/views/admin-schedule.php:112
+#: templates/modal/product-modal.php:25
+msgid "Close"
+msgstr ""
+
+#: includes/Modules/Scheduling/views/admin-schedule.php:123
+msgid "+ Add time window"
+msgstr ""
+
+#: includes/Modules/Scheduling/views/admin-schedule.php:137
+msgid "Closures & Holidays"
+msgstr ""
+
+#: includes/Modules/Scheduling/views/admin-schedule.php:138
+msgid "Add dates when your restaurant will be closed. Orders will be blocked on these days."
+msgstr ""
+
+#: includes/Modules/Scheduling/views/admin-schedule.php:174
+#: includes/Modules/Scheduling/views/admin-schedule.php:195
+msgid "Add Closure"
+msgstr ""
+
+#: includes/Modules/Scheduling/views/admin-schedule.php:178
+msgid "Single date"
+msgstr ""
+
+#: includes/Modules/Scheduling/views/admin-schedule.php:182
+msgid "Date range"
+msgstr ""
+
+#: includes/Modules/Scheduling/views/admin-schedule.php:201
+msgid "Save Schedule"
+msgstr ""
+
+#: includes/Modules/Sorting/Sorting.php:42
+msgid "Menu Sorting"
+msgstr ""
+
+#: includes/Modules/Sorting/Sorting.php:114
+#: includes/Modules/Sorting/Sorting.php:115
+#: includes/Modules/Sorting/views/admin-sorting.php:18
+msgid "Menu Order"
+msgstr ""
+
+#: includes/Modules/Sorting/Sorting.php:210
+msgid "Category order saved."
+msgstr ""
+
+#: includes/Modules/Sorting/Sorting.php:236
+msgid "Product order saved."
+msgstr ""
+
+#: includes/Modules/Sorting/Sorting.php:254
+msgid "Invalid category."
+msgstr ""
+
+#: includes/Modules/Sorting/views/admin-sorting.php:19
+msgid "Drag and drop to reorder categories and products. Changes are saved automatically."
+msgstr ""
+
+#: includes/Modules/Sorting/views/admin-sorting.php:24
+msgid "Drag to reorder how categories appear in the menu."
+msgstr ""
+
+#: includes/Modules/Sorting/views/admin-sorting.php:31
+msgid "products"
+msgstr ""
+
+#: includes/Modules/Sorting/views/admin-sorting.php:33
+msgid "Edit products"
+msgstr ""
+
+#: includes/Modules/Sorting/views/admin-sorting.php:40
+msgid "No categories found. Create product categories in WooCommerce first."
+msgstr ""
+
+#: includes/Modules/Sorting/views/admin-sorting.php:47
+#: templates/admin/modifier-assignments.php:38
+msgid "Products"
+msgstr ""
+
+#: includes/Modules/Sorting/views/admin-sorting.php:49
+msgid "Drag to reorder products within this category."
+msgstr ""
+
+#: includes/Modules/Sorting/views/admin-sorting.php:56
+msgid "No products in this category."
+msgstr ""
+
+#: templates/admin/modifier-assignments.php:39
+msgid "Select specific products to use this modifier flow."
+msgstr ""
+
+#: templates/admin/modifier-assignments.php:43
+msgid "No products found."
+msgstr ""
+
+#: templates/admin/modifier-assignments.php:65
+msgid "Or apply to all products in these categories."
+msgstr ""
+
+#: templates/admin/modifier-assignments.php:69
+msgid "No categories found."
+msgstr ""
+
+#: templates/admin/modifier-assignments.php:85
+msgid "Products assigned directly take priority over category assignments."
+msgstr ""
+
+#: templates/admin/modifier-groups-editor.php:15
+msgid "Create modifier groups that will be shown step-by-step when customers order this product. Think of each group as a question: \"Choose your size\", \"Add toppings\", etc."
+msgstr ""
+
+#: templates/admin/modifier-groups-editor.php:21
+msgid "No modifier groups yet. Click \"Add Group\" to create your first step."
+msgstr ""
+
+#: templates/admin/modifier-groups-editor.php:28
+msgid "Add Group"
+msgstr ""
+
+#: templates/cart/cart-contents.php:94
+#: templates/modal/product-modal.php:136
+msgid "Decrease quantity"
+msgstr ""
+
+#: templates/cart/cart-contents.php:108
+#: templates/modal/product-modal.php:155
+msgid "Increase quantity"
+msgstr ""
+
+#. translators: %s: product name
+#: templates/cart/cart-contents.php:122
+msgid "Remove %s from cart"
+msgstr ""
+
+#: templates/cart/drawer.php:44
+msgid "Your Order"
+msgstr ""
+
+#: templates/cart/drawer.php:51
+msgid "Close cart"
+msgstr ""
+
+#: templates/cart/drawer.php:76
+msgid "Subtotal"
+msgstr ""
+
+#: templates/cart/drawer.php:82
+msgid "View Cart"
+msgstr ""
+
+#. translators: %d: number of items in the cart
+#: templates/cart/floating-cart.php:22
+msgid "Open cart (%d item)"
+msgid_plural "Open cart (%d items)"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/layouts/classic.php:41
+#: templates/layouts/minimal.php:32
+#: templates/layouts/tabs.php:40
+msgid "No menu items available."
+msgstr ""
+
+#: templates/layouts/classic.php:51
+msgid "Jump to category"
+msgstr ""
+
+#: templates/layouts/classic.php:53
+msgid "Select category"
+msgstr ""
+
+#: templates/layouts/classic.php:54
+msgid "Jump to category..."
+msgstr ""
+
+#: templates/layouts/classic.php:64
+#: templates/layouts/tabs.php:48
+msgid "Menu categories"
+msgstr ""
+
+#: templates/layouts/classic.php:72
+msgid "Category"
+msgstr ""
+
+#: templates/layouts/empty.php:22
+msgid "No menu items found"
+msgstr ""
+
+#: templates/layouts/empty.php:24
+msgid "There are no products to display. Please add some products to your WooCommerce store."
+msgstr ""
+
+#: templates/layouts/empty.php:29
+msgid "Add Product"
+msgstr ""
+
+#: templates/layouts/minimal.php:122
+msgid "Select"
+msgstr ""
+
+#: templates/layouts/partials/product-card.php:110
+#: templates/modal/product-modal.php:42
+msgid "Sale"
+msgstr ""
+
+#: templates/layouts/partials/product-card.php:140
+msgid "From"
+msgstr ""
+
+#. translators: %s: product name
+#: templates/layouts/partials/product-card.php:152
+msgid "Add %s to cart"
+msgstr ""
+
+#: templates/modal/product-modal.php:129
+#: templates/modal/product-modal.php:149
+msgid "Quantity"
+msgstr ""
+
+#: templates/modal/product-modal.php:192
+msgid "Out of Stock"
+msgstr ""
+
+#. translators: 1: min, 2: max
+#: templates/modifiers/flow.php:102
+msgid "Select %1$d to %2$d options"
+msgstr ""
+
+#. translators: %d: minimum selections
+#: templates/modifiers/flow.php:109
+msgid "Select at least %d"
+msgstr ""
+
+#. translators: %d: maximum selections
+#: templates/modifiers/flow.php:115
+msgid "Select up to %d"
+msgstr ""
+
+#: templates/modifiers/flow.php:119
+msgid "Select any that apply"
+msgstr ""
+
+#: templates/modifiers/flow.php:194
+msgid "Next"
+msgstr ""
+
+#: templates/modifiers/flow.php:204
+msgid "Your selections"
+msgstr ""
+
+#. translators: %s: WooCommerce plugin link
+#: unstoppable-restaurant.php:243
+msgid "Unstoppable Restaurant for WooCommerce requires %s to be installed and active."
+msgstr ""
+
+#: unstoppable-restaurant.php:373
+msgid "Cannot unserialize singleton."
+msgstr ""

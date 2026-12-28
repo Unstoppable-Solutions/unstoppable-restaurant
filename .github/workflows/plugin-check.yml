@@ -39,5 +39,6 @@ jobs:
             SECURITY.md
             CONTRIBUTING.md
             CHANGELOG.md
+            phpcs.xml.dist
           include-experimental: true
 
